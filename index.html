@@ -119,7 +119,28 @@
     .modal-enter { animation: modalIn .25s cubic-bezier(.2,.7,.1,1) forwards; }
     @keyframes modalIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
+    /* ---------- MOBILE ---------- */
+    .no-scrollbar { scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    #mobile-cta { transform: translateY(120%); transition: transform .3s cubic-bezier(.2,.7,.1,1); }
+    #mobile-cta.show { transform: none; }
+    @media (max-width: 639px) {
+      /* compact project cards: shorter image, 3-line summary, bigger tap targets */
+      .project-card .reveal-img { height: 10.5rem; }
+      .project-card > div { padding: 1.1rem 1.1rem 0.6rem; gap: 0.6rem; }
+      .project-card p.flex-1 {
+        flex: none; overflow: hidden;
+        display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+      }
+      .project-card .border-t { padding-top: 0.25rem; }
+      .project-card .border-t a { min-height: 44px; display: inline-flex; align-items: center; }
+      /* hint that the filter row scrolls sideways */
+      .filter-scroll { -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); }
+      .filter-scroll.at-end { -webkit-mask-image: none; mask-image: none; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
+      #mobile-cta { transition: none; }
       html { scroll-behavior: auto; }
       .js .split .word > span { transform: none !important; transition: none !important; }
       .js .reveal, .js .reveal-img img, .js .line-grow { opacity: 1 !important; transform: none !important; clip-path: none !important; transition: none !important; }
@@ -171,10 +192,10 @@
     </div>
 
     <div id="mobile-nav-menu" class="hidden md:hidden bg-[#fafaf9] dark:bg-[#09090b] border-t border-zinc-200 dark:border-zinc-800 px-6 py-4 flex flex-col gap-1 text-sm">
-      <a href="#hero" class="mobile-link py-2 text-zinc-600 dark:text-zinc-400">Beranda</a>
-      <a href="#tentang" class="mobile-link py-2 text-zinc-600 dark:text-zinc-400">Tentang</a>
-      <a href="#projek" class="mobile-link py-2 text-zinc-600 dark:text-zinc-400">Proyek</a>
-      <a href="#kontak" class="mobile-link py-2 text-zinc-600 dark:text-zinc-400">Kontak</a>
+      <a href="#hero" class="mobile-link py-3 text-base text-zinc-600 dark:text-zinc-400">Beranda</a>
+      <a href="#tentang" class="mobile-link py-3 text-base text-zinc-600 dark:text-zinc-400">Tentang</a>
+      <a href="#projek" class="mobile-link py-3 text-base text-zinc-600 dark:text-zinc-400">Proyek</a>
+      <a href="#kontak" class="mobile-link py-3 text-base text-zinc-600 dark:text-zinc-400">Kontak</a>
     </div>
   </header>
 
@@ -219,23 +240,23 @@
 
           <div class="reveal flex flex-wrap items-center gap-3 pt-3" style="--d:750ms">
             <button onclick="openCvModal()" type="button"
-              class="px-5 py-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-700 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-sm font-semibold transition-colors">
+              class="flex-1 sm:flex-none min-h-[44px] px-5 py-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-700 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-sm font-semibold transition-colors">
               Lihat CV
             </button>
             <a href="https://wa.me/6281398764002?text=Halo%20Fajar,%20saya%20melihat%20portofolio%20Anda%20dan%20tertarik%20untuk%20berdiskusi."
               target="_blank" rel="noopener noreferrer"
-              class="px-5 py-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-zinc-500 text-zinc-800 dark:text-zinc-200 text-sm font-semibold transition-colors">
-              Hubungi via WhatsApp
+              class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-zinc-500 text-zinc-800 dark:text-zinc-200 text-sm font-semibold transition-colors">
+              <i class="fa-brands fa-whatsapp sm:hidden"></i><span class="sm:hidden">WhatsApp</span><span class="hidden sm:inline">Hubungi via WhatsApp</span>
             </a>
-            <a href="#projek" class="px-2 py-2.5 text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 underline underline-offset-4 decoration-zinc-400">
+            <a href="#projek" class="basis-full sm:basis-auto text-center px-2 py-2.5 text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 underline underline-offset-4 decoration-zinc-400">
               Lihat proyek
             </a>
           </div>
 
-          <div class="reveal flex items-center gap-5 pt-1 text-zinc-500 dark:text-zinc-400" style="--d:850ms">
-            <a href="https://github.com/fcahyanto4-cmyk" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-900 dark:hover:text-white transition-colors" aria-label="GitHub"><i class="fa-brands fa-github text-lg"></i></a>
-            <a href="https://linkedin.com/in/fajar-sidiq-cahyanto" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-900 dark:hover:text-white transition-colors" aria-label="LinkedIn"><i class="fa-brands fa-linkedin text-lg"></i></a>
-            <button type="button" onclick="copyToClipboard('fcahyanto4@gmail.com')" class="hover:text-zinc-900 dark:hover:text-white transition-colors" aria-label="Salin email"><i class="fa-regular fa-envelope text-lg"></i></button>
+          <div class="reveal flex items-center gap-1 sm:gap-5 pt-1 -ml-2.5 sm:ml-0 text-zinc-500 dark:text-zinc-400" style="--d:850ms">
+            <a href="https://github.com/fcahyanto4-cmyk" target="_blank" rel="noopener noreferrer" class="w-11 h-11 sm:w-auto sm:h-auto inline-flex items-center justify-center hover:text-zinc-900 dark:hover:text-white transition-colors" aria-label="GitHub"><i class="fa-brands fa-github text-lg"></i></a>
+            <a href="https://linkedin.com/in/fajar-sidiq-cahyanto" target="_blank" rel="noopener noreferrer" class="w-11 h-11 sm:w-auto sm:h-auto inline-flex items-center justify-center hover:text-zinc-900 dark:hover:text-white transition-colors" aria-label="LinkedIn"><i class="fa-brands fa-linkedin text-lg"></i></a>
+            <button type="button" onclick="copyToClipboard('fcahyanto4@gmail.com')" class="w-11 h-11 sm:w-auto sm:h-auto inline-flex items-center justify-center hover:text-zinc-900 dark:hover:text-white transition-colors" aria-label="Salin email"><i class="fa-regular fa-envelope text-lg"></i></button>
           </div>
         </div>
 
@@ -312,13 +333,13 @@
           <p class="reveal mt-2 text-zinc-500 dark:text-zinc-400" style="--d:150ms">Semua proyek di bawah punya demo yang bisa dibuka langsung.</p>
         </div>
 
-        <div class="reveal flex flex-wrap items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm" style="--d:100ms">
-          <button onclick="filterProjects('all')" id="filter-btn-all" type="button" class="filter-tab px-3 py-1.5 rounded-lg font-medium transition-colors">Semua</button>
-          <button onclick="filterProjects('bi')" id="filter-btn-bi" type="button" class="filter-tab px-3 py-1.5 rounded-lg font-medium transition-colors">Power BI</button>
-          <button onclick="filterProjects('excel')" id="filter-btn-excel" type="button" class="filter-tab px-3 py-1.5 rounded-lg font-medium transition-colors">Excel</button>
-          <button onclick="filterProjects('canva')" id="filter-btn-canva" type="button" class="filter-tab px-3 py-1.5 rounded-lg font-medium transition-colors">Canva</button>
-          <button onclick="filterProjects('ml')" id="filter-btn-ml" type="button" class="filter-tab px-3 py-1.5 rounded-lg font-medium transition-colors">Machine learning</button>
-          <button onclick="filterProjects('web')" id="filter-btn-web" type="button" class="filter-tab px-3 py-1.5 rounded-lg font-medium transition-colors">Web dan otomasi</button>
+        <div class="reveal flex flex-nowrap sm:flex-wrap items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm overflow-x-auto no-scrollbar max-w-full filter-scroll" style="--d:100ms" role="group" aria-label="Filter proyek">
+          <button onclick="filterProjects('all')" id="filter-btn-all" type="button" class="filter-tab shrink-0 whitespace-nowrap px-3.5 py-2 sm:px-3 sm:py-1.5 rounded-lg font-medium transition-colors">Semua</button>
+          <button onclick="filterProjects('bi')" id="filter-btn-bi" type="button" class="filter-tab shrink-0 whitespace-nowrap px-3.5 py-2 sm:px-3 sm:py-1.5 rounded-lg font-medium transition-colors">Power BI</button>
+          <button onclick="filterProjects('excel')" id="filter-btn-excel" type="button" class="filter-tab shrink-0 whitespace-nowrap px-3.5 py-2 sm:px-3 sm:py-1.5 rounded-lg font-medium transition-colors">Excel</button>
+          <button onclick="filterProjects('canva')" id="filter-btn-canva" type="button" class="filter-tab shrink-0 whitespace-nowrap px-3.5 py-2 sm:px-3 sm:py-1.5 rounded-lg font-medium transition-colors">Canva</button>
+          <button onclick="filterProjects('ml')" id="filter-btn-ml" type="button" class="filter-tab shrink-0 whitespace-nowrap px-3.5 py-2 sm:px-3 sm:py-1.5 rounded-lg font-medium transition-colors">Machine learning</button>
+          <button onclick="filterProjects('web')" id="filter-btn-web" type="button" class="filter-tab shrink-0 whitespace-nowrap px-3.5 py-2 sm:px-3 sm:py-1.5 rounded-lg font-medium transition-colors">Web dan otomasi</button>
         </div>
       </div>
 
@@ -566,7 +587,7 @@
     </section>
   </main>
 
-  <footer class="w-full border-t border-zinc-200 dark:border-zinc-800/80 py-8">
+  <footer class="w-full border-t border-zinc-200 dark:border-zinc-800/80 pt-8 pb-24 sm:pb-8">
     <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-zinc-500">
       <span>© 2026 Fajar Sidiq Cahyanto</span>
       <a href="#hero" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">Kembali ke atas</a>
@@ -598,8 +619,31 @@
   </div>
 
   <button id="back-to-top" type="button" onclick="window.scrollTo({top:0, behavior:'smooth'})"
-    class="fixed bottom-6 right-6 z-30 w-10 h-10 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200 hover:border-zinc-500"
+    class="fixed bottom-6 right-6 z-30 w-10 h-10 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hidden sm:flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200 hover:border-zinc-500"
     aria-label="Kembali ke atas"><i class="fa-solid fa-arrow-up text-xs"></i></button>
+
+  <!-- Bottom action bar (phones only) -->
+  <div id="mobile-cta" inert
+    class="sm:hidden fixed bottom-0 inset-x-0 z-30 px-4 pt-3 pb-3 flex items-center gap-2 bg-[#fafaf9]/90 dark:bg-[#09090b]/90 backdrop-blur-md border-t border-zinc-200 dark:border-zinc-800">
+    <button onclick="openCvModal()" type="button"
+      class="flex-1 h-11 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-semibold">Lihat CV</button>
+    <a href="https://wa.me/6281398764002?text=Halo%20Fajar,%20saya%20melihat%20portofolio%20Anda%20dan%20tertarik%20untuk%20berdiskusi."
+      target="_blank" rel="noopener noreferrer"
+      class="flex-1 h-11 rounded-lg border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-semibold inline-flex items-center justify-center gap-2"><i class="fa-brands fa-whatsapp"></i>WhatsApp</a>
+    <button type="button" onclick="window.scrollTo({top:0, behavior:'smooth'})"
+      class="w-11 h-11 shrink-0 rounded-lg border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 inline-flex items-center justify-center"
+      aria-label="Kembali ke atas"><i class="fa-solid fa-arrow-up text-xs"></i></button>
+  </div>
+  <script>
+    (function () {
+      var row = document.querySelector('.filter-scroll');
+      if (!row) return;
+      function check() { row.classList.toggle('at-end', row.scrollLeft + row.clientWidth >= row.scrollWidth - 4); }
+      row.addEventListener('scroll', check, { passive: true });
+      window.addEventListener('resize', check);
+      check();
+    })();
+  </script>
 
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -724,6 +768,14 @@
         const show = y > 400;
         top.classList.toggle('opacity-0', !show);
         top.classList.toggle('pointer-events-none', !show);
+
+        // phones: bottom action bar appears once the hero is scrolled past
+        const cta = document.getElementById('mobile-cta');
+        if (cta) {
+          const showCta = y > 560;
+          cta.classList.toggle('show', showCta);
+          cta.inert = !showCta;
+        }
 
         let current = 'hero';
         ids.forEach(id => {

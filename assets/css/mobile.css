@@ -1,0 +1,47 @@
+/*
+ * Shared mobile layer for every project page.
+ * Loaded last in <head>, so it only tightens layouts on small screens;
+ * desktop styles are untouched.
+ */
+
+/* ---------- Everything up to tablet width ---------- */
+@media (max-width: 760px) {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  img, video, canvas, svg, iframe { max-width: 100%; }
+
+  /* Grids must be allowed to shrink below their content width,
+     otherwise one wide table pushes the whole page sideways. */
+  .grid > *, .g2 > *, .g3 > *, .g4 > *, .sim > *, .fields > * { min-width: 0; }
+  .g2, .g3, .g4 { grid-template-columns: minmax(0, 1fr) !important; }
+
+  /* Wide tables scroll inside their own box */
+  .tbl-wrap, .table-wrap, .table-container, .table-responsive {
+    overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%;
+  }
+
+  /* Bootstrap rows: smaller gutters so negative margins stay on screen */
+  .row.g-4, .row.g-5, .row.gx-4, .row.gx-5 { --bs-gutter-x: 1rem; }
+
+  /* Long buttons wrap instead of sticking out */
+  .btn, .cta-row a { max-width: 100%; white-space: normal; text-align: center; justify-content: center; }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+  /* Uniform portfolio top bar: one line, title truncated, no badge */
+  .pbi-topbar { gap: 8px !important; padding-left: 12px !important; padding-right: 12px !important; }
+  .pbi-topbar-left { min-width: 0 !important; flex: 1 1 auto !important; gap: 10px !important; }
+  .pbi-branding { min-width: 0 !important; flex: 1 1 auto !important; overflow: hidden; }
+  .pbi-brand-title {
+    flex-wrap: nowrap !important; white-space: nowrap !important; overflow: hidden !important;
+    min-width: 0 !important; font-size: 14px !important;
+  }
+  .pbi-brand-title > span:not(.pbi-badge) {
+    overflow: hidden; text-overflow: ellipsis; min-width: 0; white-space: nowrap;
+  }
+  .pbi-brand-title > i, .pbi-brand-title > .fa-solid { flex-shrink: 0; }
+  .pbi-badge, .pbi-brand-sub { display: none !important; }
+  .pbi-topbar-right { flex-shrink: 0 !important; gap: 6px !important; }
+  .pbi-back-btn, .pbi-exit-btn { min-width: 40px; min-height: 40px; justify-content: center; }
+  .pbi-exit-btn span { display: none !important; }
+}
