@@ -901,7 +901,6 @@
       <div class="topbar-actions">
         <a href="#coba" class="topbar-pill"><i class="fa-solid fa-comments"></i> <span>Coba</span></a>
         <a href="#cara-kerja" class="topbar-pill"><i class="fa-solid fa-gears"></i> <span>Cara kerja</span></a>
-        <a href="#pemilik" class="topbar-pill"><i class="fa-solid fa-user-shield"></i> <span>Pemilik</span></a>
       </div>
       <a href="index.html#projek" onclick="closeOrGoBack(event)" class="pbi-exit-btn"><span>Kembali ke
           Portofolio</span><i class="fa-solid fa-xmark"></i></a>
@@ -1021,29 +1020,9 @@
             <li><b>Model AI dengan tool use</b>: dirancang untuk Claude API resmi (Tool Runner + fallback otomatis), dan
               bisa diganti ke penyedia lain lewat pengaturan server. Model aktif: <span class="model-name">Model
                 AI</span>.</li>
-            <li><b>Vercel Functions</b> untuk web chat, follow-up otomatis, dashboard, dan panel pemilik.</li>
+            <li><b>Vercel Functions</b> untuk web chat, follow-up otomatis, dan dashboard real time.</li>
             <li><b>Neon Postgres</b>: kontak, pesan, booking, tiket, persetujuan, dan biaya harian.</li>
           </ul>
-        </div>
-      </div>
-    </section>
-
-    <section id="pemilik">
-      <span class="eyebrow">Panel pemilik</span>
-      <h2>Yang dilihat dan diputuskan pemilik</h2>
-      <p class="lead">Persetujuan refund, tiket keluhan, dan percakapan lengkap hanya terbuka dengan passcode. Saat
-        wawancara saya bisa mendemokan langsung: Anda minta refund di chat, saya setujui di sini, lalu balasannya muncul
-        di chat Anda.</p>
-      <div class="card" style="margin-top:16px">
-        <div class="panel-h">
-          <h3><i class="fa-solid fa-user-shield" style="color:var(--accent)"></i> Masuk sebagai pemilik</h3>
-        </div>
-        <div class="panel-b">
-          <form class="row" id="owner-f"><input type="password" id="owner-pass" placeholder="Passcode pemilik"
-              autocomplete="off"
-              style="flex:1;min-width:180px;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px"><button
-              type="submit" class="btn btn-ghost">Buka panel</button></form>
-          <div id="owner-body" style="margin-top:12px"></div>
         </div>
       </div>
     </section>
@@ -1149,10 +1128,9 @@
 
       // ---------- live dashboard ----------
       var EV = { booking: ['fa-calendar-check', '#4ade80'], batal: ['fa-calendar-xmark', '#fbbf24'], lead: ['fa-user-plus', '#38bdf8'], tiket: ['fa-ticket', '#fb7185'], persetujuan: ['fa-scale-balanced', '#e08a62'], handoff: ['fa-headset', '#a78bfa'], followup: ['fa-paper-plane', '#2aabee'], pengingat: ['fa-bell', '#fbbf24'], laporan: ['fa-chart-column', '#a8a29e'] };
-      var ownerPass = '';
       function stat(k, v, h) { return '<div class="card stat"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="h">' + h + '</div></div>'; }
       function refresh() {
-        return fetch('/api/dashboard', { headers: ownerPass ? { 'x-passcode': ownerPass } : {} }).then(function (r) { return r.json(); }).then(function (d) {
+        return fetch('/api/dashboard').then(function (r) { return r.json(); }).then(function (d) {
           if (!d.ok) { $('feed').innerHTML = '<div class="empty">' + esc(d.error || 'Belum tersambung ke database.') + '</div>'; return; }
           if (d.model) document.querySelectorAll('.model-name').forEach(function (el) { el.textContent = d.model; });
           var s = d.stats;
@@ -1167,54 +1145,10 @@
             return '<div class="slot"><div><b>' + esc(x.label) + '</b><div class="dim" style="font-size:.72rem">' + esc(x.tanggal) + ' · ' + esc(x.time) + '</div></div><div class="bar"><i style="width:' + pct + '%;background:' + col + '"></i></div><div class="mono" style="font-size:.78rem">' + (x.sisa === 0 ? 'penuh' : 'sisa ' + x.sisa) + '</div></div>';
           }).join('') + '<p class="note">Terisi termasuk member rutin (simulasi); booking dari chat langsung mengurangi sisa slot.</p>';
           $('updated').textContent = 'diperbarui ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-          if (d.owner) renderOwner(d);
         }).catch(function () { $('feed').innerHTML = '<div class="empty">Dashboard belum tersambung.</div>'; });
       }
       refresh(); setInterval(function () { if (!document.hidden) refresh(); }, 8000);
 
-      // ---------- owner panel ----------
-      function renderOwner(d) {
-        var html = '<div class="row" style="margin-bottom:12px"><button class="btn btn-ghost btn-sm" data-act="setup"><i class="fa-solid fa-plug"></i> Siapkan database</button></div><div id="setup-out" class="note" style="margin-bottom:10px"></div>' +
-          '<h3 style="margin:4px 0 8px">Menunggu persetujuan (' + d.approvals.length + ')</h3>' + (d.approvals.length ? d.approvals.map(function (a) {
-            return '<div class="owner-item"><b>#' + a.id + ' · ' + esc(a.kind) + '</b> dari ' + esc(a.name || 'Pelanggan') + ' (' + esc(a.channel) + ')<div class="muted">' + esc(a.detail) + '</div><input placeholder="Catatan untuk pelanggan (opsional)" data-note="' + a.id + '"><div class="row" style="margin-top:8px"><button class="btn btn-primary btn-sm" data-act="approve" data-id="' + a.id + '">Setujui</button><button class="btn btn-ghost btn-sm" data-act="reject" data-id="' + a.id + '">Tolak</button></div></div>';
-          }).join('') : '<div class="empty">Tidak ada.</div>') +
-          '<h3 style="margin:14px 0 8px">Tiket terbuka (' + d.tickets.length + ')</h3>' + (d.tickets.length ? d.tickets.map(function (t) {
-            return '<div class="owner-item"><b>#' + t.id + ' · ' + esc(t.category) + ' · ' + esc(t.priority) + '</b> dari ' + esc(t.name || 'Pelanggan') + '<div class="muted">' + esc(t.summary) + '</div><div class="row" style="margin-top:8px"><button class="btn btn-ghost btn-sm" data-act="resolve" data-id="' + t.id + '">Tandai selesai</button></div></div>';
-          }).join('') : '<div class="empty">Tidak ada.</div>') +
-          '<h3 style="margin:14px 0 8px">Percakapan terbaru</h3>' + d.conversations.map(function (c) {
-            return '<div class="owner-item"><b>#' + c.id + ' ' + esc(c.name || 'Pelanggan') + '</b> · ' + esc(c.channel) + ' · ' + esc(c.status) + (c.handoff ? ' · <span style="color:var(--violet)">minta admin</span>' : '') + '<div style="margin-top:6px">' + c.messages.map(function (m) { return '<div class="conv-msg"><b>' + (m.role === 'user' ? 'Pelanggan' : m.role === 'admin' ? 'Admin' : 'AI') + ':</b> ' + esc(m.text.slice(0, 280)) + '</div>'; }).join('') + '</div><textarea rows="2" placeholder="Balas sebagai admin manusia..." data-reply="' + c.id + '"></textarea><div class="row" style="margin-top:6px"><button class="btn btn-ghost btn-sm" data-act="reply" data-id="' + c.id + '">Kirim balasan</button></div></div>';
-          }).join('');
-        var ob = $('owner-body'), focused = document.activeElement && ob.contains(document.activeElement);
-        if (!focused) ob.innerHTML = html;
-      }
-      $('owner-f').addEventListener('submit', function (e) {
-        e.preventDefault(); ownerPass = $('owner-pass').value;
-        fetch('/api/dashboard', { headers: { 'x-passcode': ownerPass } }).then(function (r) { return r.json(); }).then(function (d) {
-          if (d.owner) { say('Panel pemilik terbuka'); renderOwner(d); }
-          else if (!d.ok) { // database not initialised yet: offer the setup button (the server checks the passcode)
-            $('owner-body').innerHTML = '<p class="muted" style="font-size:.86rem;margin-bottom:8px">Database belum siap. Jalankan inisialisasi:</p><div class="row"><button class="btn btn-primary btn-sm" data-act="setup"><i class="fa-solid fa-plug"></i> Inisialisasi sistem</button></div><div id="setup-out" class="note"></div>';
-          } else { ownerPass = ''; say('Passcode salah'); }
-        }).catch(function () { say('Gagal menghubungi server'); });
-      });
-      $('owner-body').addEventListener('click', function (e) {
-        var b = e.target.closest('[data-act]'); if (!b) return;
-        var act = b.dataset.act, id = Number(b.dataset.id), payload = { passcode: ownerPass, action: act };
-        if (act === 'setup') {
-          b.disabled = true;
-          fetch('/api/setup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ passcode: ownerPass }) }).then(function (r) { return r.json(); }).then(function (j) {
-            var out = (j.steps || []).join(' · ') + (j.error ? ' · ' + j.error : '');
-            say(j.ok ? 'Sistem siap' : 'Ada langkah yang gagal'); refresh().then(function () { var o = $('setup-out'); if (o) o.textContent = out; });
-          }).catch(function () { say('Gagal'); }).then(function () { b.disabled = false; });
-          return;
-        }
-        if (act === 'approve' || act === 'reject') { payload.id = id; var n = document.querySelector('[data-note="' + id + '"]'); payload.note = n ? n.value : ''; }
-        if (act === 'resolve') payload.id = id;
-        if (act === 'reply') { payload.contactId = id; var t = document.querySelector('[data-reply="' + id + '"]'); payload.text = t ? t.value : ''; }
-        b.disabled = true;
-        fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).then(function (r) { return r.json(); }).then(function (j) {
-          say(j.ok ? 'Berhasil, pelanggan sudah diberi tahu' : (j.error || 'Gagal')); document.activeElement && document.activeElement.blur(); refresh();
-        }).catch(function () { say('Gagal'); }).then(function () { b.disabled = false; });
-      });
     })();
 
     if (window.self !== window.top) document.body.classList.add('in-iframe');
