@@ -325,7 +325,8 @@
 
       // ---------- owner panel ----------
       function renderOwner(d) {
-        var html = '<h3 style="margin:4px 0 8px">Menunggu persetujuan (' + d.approvals.length + ')</h3>' + (d.approvals.length ? d.approvals.map(function (a) {
+        var html = '<div class="row" style="margin-bottom:12px"><button class="btn btn-ghost btn-sm" data-act="setup"><i class="fa-solid fa-plug"></i> Inisialisasi sistem (tabel + webhook Telegram)</button></div><div id="setup-out" class="note" style="margin-bottom:10px"></div>' +
+          '<h3 style="margin:4px 0 8px">Menunggu persetujuan (' + d.approvals.length + ')</h3>' + (d.approvals.length ? d.approvals.map(function (a) {
           return '<div class="owner-item"><b>#' + a.id + ' · ' + esc(a.kind) + '</b> dari ' + esc(a.name || 'Pelanggan') + ' (' + esc(a.channel) + ')<div class="muted">' + esc(a.detail) + '</div><input placeholder="Catatan untuk pelanggan (opsional)" data-note="' + a.id + '"><div class="row" style="margin-top:8px"><button class="btn btn-primary btn-sm" data-act="approve" data-id="' + a.id + '">Setujui</button><button class="btn btn-ghost btn-sm" data-act="reject" data-id="' + a.id + '">Tolak</button></div></div>';
         }).join('') : '<div class="empty">Tidak ada.</div>') +
           '<h3 style="margin:14px 0 8px">Tiket terbuka (' + d.tickets.length + ')</h3>' + (d.tickets.length ? d.tickets.map(function (t) {
@@ -340,12 +341,23 @@
       $('owner-f').addEventListener('submit', function (e) {
         e.preventDefault(); ownerPass = $('owner-pass').value;
         fetch('/api/dashboard', { headers: { 'x-passcode': ownerPass } }).then(function (r) { return r.json(); }).then(function (d) {
-          if (d.owner) { say('Panel pemilik terbuka'); renderOwner(d); } else { ownerPass = ''; say('Passcode salah'); }
-        });
+          if (d.owner) { say('Panel pemilik terbuka'); renderOwner(d); }
+          else if (!d.ok) { // database not initialised yet: offer the setup button (the server checks the passcode)
+            $('owner-body').innerHTML = '<p class="muted" style="font-size:.86rem;margin-bottom:8px">Database belum siap. Jalankan inisialisasi:</p><div class="row"><button class="btn btn-primary btn-sm" data-act="setup"><i class="fa-solid fa-plug"></i> Inisialisasi sistem</button></div><div id="setup-out" class="note"></div>';
+          } else { ownerPass = ''; say('Passcode salah'); }
+        }).catch(function () { say('Gagal menghubungi server'); });
       });
       $('owner-body').addEventListener('click', function (e) {
         var b = e.target.closest('[data-act]'); if (!b) return;
         var act = b.dataset.act, id = Number(b.dataset.id), payload = { passcode: ownerPass, action: act };
+        if (act === 'setup') {
+          b.disabled = true;
+          fetch('/api/setup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ passcode: ownerPass }) }).then(function (r) { return r.json(); }).then(function (j) {
+            var out = (j.steps || []).join(' · ') + (j.error ? ' · ' + j.error : '');
+            say(j.ok ? 'Sistem siap' : 'Ada langkah yang gagal'); refresh().then(function () { var o = $('setup-out'); if (o) o.textContent = out; });
+          }).catch(function () { say('Gagal'); }).then(function () { b.disabled = false; });
+          return;
+        }
         if (act === 'approve' || act === 'reject') { payload.id = id; var n = document.querySelector('[data-note="' + id + '"]'); payload.note = n ? n.value : ''; }
         if (act === 'resolve') payload.id = id;
         if (act === 'reply') { payload.contactId = id; var t = document.querySelector('[data-reply="' + id + '"]'); payload.text = t ? t.value : ''; }
