@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AdminPilot Live: Admin AI Yuk Main Bola — Fajar Sidiq Cahyanto</title>
+  <title>AdminPilot: Asisten Admin 24 Jam — Fajar Sidiq Cahyanto</title>
   <meta name="description"
-    content="AdminPilot Live: admin AI yang benar-benar berjalan. Chat langsung di web, cek jadwal, booking, keluhan, follow-up otomatis, dan persetujuan pemilik secara real time. Dibangun dengan Claude API.">
+    content="AdminPilot: asisten admin yang siaga 24 jam untuk pertanyaan rutin (jadwal, slot, booking) dan follow-up, sementara keluhan dan keputusan tetap ditangani admin manusia.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -891,9 +891,9 @@
       <a href="index.html#projek" onclick="closeOrGoBack(event)" class="pbi-back-btn" title="Kembali ke Portofolio"><i
           class="fa-solid fa-arrow-left"></i></a>
       <div class="pbi-branding">
-        <div class="pbi-brand-title"><i class="fa-solid fa-robot" style="color:#f5b89a"></i><span>AdminPilot Live ·
-            Admin </span><span class="pbi-badge">Live</span></div>
-        <div class="pbi-brand-sub">Web chat • Booking & keluhan otomatis • Follow-up otomatis • Persetujuan pemilik
+        <div class="pbi-brand-title"><i class="fa-solid fa-headset" style="color:#f5b89a"></i><span>AdminPilot ·
+            Asisten Admin 24 Jam</span><span class="pbi-badge">Live</span></div>
+        <div class="pbi-brand-sub">Asisten siaga 24 jam • Pertanyaan rutin & booking • Keputusan oleh admin manusia
         </div>
       </div>
     </div>
@@ -910,14 +910,16 @@
   <main class="container">
     <div>
       <div class="badges">
-        <span class="badge b-live"><span class="dot-live"></span> Berjalan sekarang</span>
+        <span class="badge b-live"><span class="dot-live"></span> Siaga 24 jam</span>
         <span class="badge b-sky">Admin marketing</span>
+        <span class="badge b-acc"><i class="fa-solid fa-user-check"></i> Keputusan oleh manusia</span>
       </div>
-      <h1>AdminPilot Live: admin yang benar bekerja tiada waktu setiap saat, bukan sekadar jawaban bot biasa</h1>
-      <p class="lead">Silakan berperan sebagai pelanggan komunitas minisoccer Yuk Main Bola. Tanya jadwal, booking slot,
-        batalkan, atau sampaikan keluhan. Admin AI membalas dalam hitungan detik dan bertindak langsung di database:
-        slot berkurang, tiket tercatat, dan permintaan refund menunggu persetujuan saya sebagai pemilik. Dashboard di
-        sebelah kanan ikut berubah secara real time.</p>
+      <h1>AdminPilot: asisten admin yang siaga 24 jam, keputusan tetap di tangan manusia</h1>
+      <p class="lead">Pelanggan tidak menunggu jam kerja. AdminPilot adalah alat bantu yang saya rancang untuk tim admin:
+        tidak pernah tidur, tidak lelah, dan langsung membalas pertanyaan rutin seperti jadwal, sisa slot, dan booking,
+        kapan pun pelanggan menghubungi. Untuk hal yang butuh pertimbangan, seperti keluhan, refund, atau permintaan
+        khusus, AdminPilot tidak memutuskan sendiri: ia mencatat, menenangkan pelanggan, lalu meneruskannya ke admin
+        manusia. Silakan coba sebagai pelanggan.</p>
       <div class="row" style="margin-top:18px">
         <a href="#coba" class="btn btn-primary"><i class="fa-solid fa-comments"></i> Chat di halaman ini</a>
       </div>
@@ -934,7 +936,7 @@
             <div style="min-width:0">
               <h3>AdminPilot · Yuk Main Bola</h3>
               <div class="dim" style="font-size:.74rem"><span class="dot-live" style="width:6px;height:6px"></span>
-                online · biasanya membalas dalam hitungan detik</div>
+                siaga 24 jam · didampingi tim admin</div>
             </div>
             <button type="button" class="btn btn-ghost btn-sm" id="new-chat" style="margin-left:auto"
               title="Mulai percakapan baru"><i class="fa-solid fa-rotate"></i></button>
@@ -963,7 +965,7 @@
           <div class="stats" id="stats"></div>
           <div class="card panel">
             <div class="panel-h">
-              <h3><i class="fa-solid fa-bolt" style="color:var(--accent)"></i> Aktivitas agen, real time</h3><span
+              <h3><i class="fa-solid fa-eye" style="color:var(--accent)"></i> Aktivitas real time, dipantau admin</h3><span
                 class="mono dim" style="font-size:.7rem" id="updated"></span>
             </div>
             <div class="panel-b feed" id="feed">
@@ -983,51 +985,54 @@
 
     <section id="cara-kerja">
       <span class="eyebrow">Cara kerja</span>
-      <h2>Satu otak, dua kanal, bertindak sendiri, tetap diawasi manusia</h2>
+      <h2>Mesin yang selalu siaga, manusia yang memutuskan</h2>
+      <p class="lead">AdminPilot mengambil pekerjaan yang berulang dan tidak kenal jam, supaya admin bisa fokus pada hal
+        yang paling butuh sentuhan manusia: mendengarkan keluhan, mengambil keputusan, dan menjaga hubungan baik dengan
+        pelanggan.</p>
       <div class="flow">
-        <div class="card"><span class="n">01 · PESAN MASUK</span>
-          <h3>Web chat</h3>
-          <p>Pelanggan menulis bebas seperti chat dengan admin. Semua tercatat di database.</p>
+        <div class="card"><span class="n">01 · SIAGA 24 JAM</span>
+          <h3>Tidak ada pesan yang menunggu</h3>
+          <p>Malam hari, hari libur, atau jam sibuk: pelanggan langsung mendapat balasan tanpa menunggu admin online.</p>
         </div>
-        <div class="card"><span class="n">02 · BERPIKIR</span>
-          <h3 class="model-name">Model AI</h3>
-          <p>Membaca pesan, jadwal, dan riwayat pelanggan, lalu memutuskan tindakan.</p>
+        <div class="card"><span class="n">02 · PEKERJAAN RUTIN</span>
+          <h3>Jadwal, slot, booking</h3>
+          <p>Pertanyaan berulang yang menyita waktu admin dijawab cepat dan konsisten, dan semuanya tercatat rapi.</p>
         </div>
-        <div class="card"><span class="n">03 · BERTINDAK</span>
-          <h3>8 tools database</h3>
-          <p>Booking, batal, lihat booking, catat minat, tiket keluhan, minta persetujuan, serahkan ke admin.</p>
+        <div class="card"><span class="n">03 · DITERUSKAN KE MANUSIA</span>
+          <h3>Keluhan &amp; keputusan</h3>
+          <p>Refund, diskon, keluhan, atau permintaan khusus dicatat lalu diteruskan ke admin manusia untuk diputuskan.</p>
         </div>
-        <div class="card"><span class="n">04 · OTOMATIS</span>
+        <div class="card"><span class="n">04 · TIDAK ADA YANG TERLEWAT</span>
           <h3>Follow-up otomatis</h3>
-          <p>Pelanggan diam 5 atau 10 menit? AI menyapa lagi dengan pesan yang nyambung ke percakapan. Bisa diatur atau
-            dimatikan.</p>
+          <p>Pelanggan diam 5 atau 10 menit? Asisten menyapa lagi dengan sopan, supaya calon pelanggan tidak hilang. Bisa
+            diatur atau dimatikan.</p>
         </div>
       </div>
       <div class="grid2">
         <div class="card box">
-          <h3><i class="fa-solid fa-shield-halved" style="color:var(--accent)"></i> Batasan yang saya rancang</h3>
+          <h3><i class="fa-solid fa-user-check" style="color:var(--accent)"></i> Peran manusia tetap utama</h3>
           <ul>
-            <li>Refund, diskon, dan kompensasi <b>tidak pernah dijanjikan AI</b>: masuk antrean persetujuan pemilik.
-            </li>
-            <li>Setiap tool terkunci pada pelanggan yang sedang chat, jadi tidak bisa mengubah booking orang lain.</li>
-            <li>Batas 40 pesan per orang per hari dan batas biaya harian, agar demo publik aman.</li>
-            <li>Follow-up hanya sekali per jeda diam, dan bisa dimatikan pelanggan dari chat.</li>
+            <li>Asisten <b>tidak pernah menjanjikan</b> refund, diskon, atau kompensasi: keputusan itu milik admin.</li>
+            <li>Setiap keluhan dicatat sebagai tiket dan ditindaklanjuti admin manusia.</li>
+            <li>Pelanggan bisa minta bicara dengan admin kapan saja, dan percakapannya langsung diteruskan.</li>
+            <li>Semua tindakan asisten tercatat dan bisa dipantau admin di dashboard.</li>
           </ul>
         </div>
         <div class="card box">
-          <h3><i class="fa-solid fa-code" style="color:var(--accent)"></i> Teknologi</h3>
+          <h3><i class="fa-solid fa-code" style="color:var(--accent)"></i> Teknologi &amp; pengaman</h3>
           <ul>
             <li><b>Model AI dengan tool use</b>: dirancang untuk Claude API resmi (Tool Runner + fallback otomatis), dan
               bisa diganti ke penyedia lain lewat pengaturan server. Model aktif: <span class="model-name">Model
                 AI</span>.</li>
             <li><b>Vercel Functions</b> untuk web chat, follow-up otomatis, dan dashboard real time.</li>
             <li><b>Neon Postgres</b>: kontak, pesan, booking, tiket, persetujuan, dan biaya harian.</li>
+            <li>Batas pesan per orang dan biaya harian agar demo publik aman; setiap aksi terkunci pada pelanggan yang sedang chat.</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <footer>Fajar Sidiq Cahyanto · AdminPilot Live · Yuk Main Bola adalah bisnis demo untuk portofolio; slot dan
+    <footer>Fajar Sidiq Cahyanto · AdminPilot · Yuk Main Bola adalah bisnis demo untuk portofolio; slot dan
       pembayaran disimulasikan.</footer>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1044,10 +1049,10 @@
       // ---------- web chat ----------
       var session = store('ap-session') || uuid(); store('ap-session', session);
       var shown = 0, busy = false, body = $('chat-b');
-      var WELCOME = 'Halo Kak! 👋 Saya AdminPilot, admin AI Yuk Main Bola. Saya bisa cek jadwal & sisa slot, bantu booking atau batal, menjawab pertanyaan, dan meneruskan keluhan ke admin. Mau main kapan, Kak?';
+      var WELCOME = 'Halo Kak! 👋 Saya AdminPilot, asisten tim admin Yuk Main Bola yang siaga 24 jam. Saya bisa bantu cek jadwal & sisa slot, booking, atau pembatalan. Untuk keluhan dan permintaan khusus, saya teruskan ke admin kami supaya ditangani langsung. Mau main kapan, Kak?';
       var SCEN = ['Sabtu ini masih ada slot buat 2 orang?', 'Saya pemula, boleh datang sendiri?', 'Booking Minggu sore 1 orang atas nama Rina', 'Booking saya batalkan ya, uangnya bisa dikembalikan?', 'Lapangannya kemarin licin banget, temen saya kepleset', 'Saya mau ngobrol sama admin manusia'];
       $('chips').innerHTML = SCEN.map(function (s) { return '<button type="button" class="chip">' + esc(s) + '</button>'; }).join('');
-      var ACT = { booking: 'Booking dibuat', batal: 'Booking dibatalkan', lead: 'Minat dicatat', tiket: 'Tiket keluhan dibuat', persetujuan: 'Menunggu persetujuan pemilik', handoff: 'Diteruskan ke admin' };
+      var ACT = { booking: 'Booking dibuat', batal: 'Booking dibatalkan', lead: 'Minat dicatat', tiket: 'Tiket keluhan dibuat', persetujuan: 'Diteruskan ke admin untuk diputuskan', handoff: 'Diteruskan ke admin manusia' };
 
       function bubble(role, text, auto) {
         var who = role === 'user' ? 'Anda' : role === 'admin' ? 'Admin (manusia)' : auto ? 'AdminPilot · follow-up otomatis' : 'AdminPilot';
@@ -1134,7 +1139,7 @@
           if (!d.ok) { $('feed').innerHTML = '<div class="empty">' + esc(d.error || 'Belum tersambung ke database.') + '</div>'; return; }
           if (d.model) document.querySelectorAll('.model-name').forEach(function (el) { el.textContent = d.model; });
           var s = d.stats;
-          $('stats').innerHTML = stat('Pelanggan', s.kontak, s.aktif_24j + ' aktif 24 jam') + stat('Booking aktif', s.booking, 'dibuat oleh AI') + stat('Tiket & persetujuan', s.tiket_terbuka + ' · ' + s.persetujuan, 'terbuka · menunggu') + stat('Respons AI', s.respons_ms ? (s.respons_ms / 1000).toFixed(1) + ' dtk' : '–', 'rata-rata 50 balasan') +
+          $('stats').innerHTML = stat('Pelanggan', s.kontak, s.aktif_24j + ' aktif 24 jam') + stat('Booking aktif', s.booking, 'tercatat otomatis') + stat('Untuk admin', s.tiket_terbuka + ' · ' + s.persetujuan, 'tiket · keputusan menunggu') + stat('Waktu balas', s.respons_ms ? (s.respons_ms / 1000).toFixed(1) + ' dtk' : '–', 'rata-rata 50 balasan') +
             stat('Pesan masuk', s.pesan_total, 'dari web chat') + stat('Follow-up otomatis', s.otomatis, 'terkirim saat pelanggan diam') + stat('Biaya hari ini', 'Rp' + d.cost_today.idr.toLocaleString('id-ID'), d.cost_today.requests + ' panggilan Claude') + stat('Batas harian', '$' + d.cost_today.budget_usd, 'pengaman demo publik');
           $('feed').innerHTML = d.events.length ? d.events.map(function (e) {
             var ic = EV[e.kind] || ['fa-circle', '#a8a29e'];
