@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AdminPilot Live: Admin AI Yuk Main Bola — Fajar Sidiq Cahyanto</title>
-  <meta name="description" content="AdminPilot Live: admin AI yang benar-benar berjalan. Chat lewat Telegram atau web, cek jadwal, booking, keluhan, dan persetujuan pemilik secara real time. Dibangun dengan Claude API.">
+  <meta name="description" content="AdminPilot Live: admin AI yang benar-benar berjalan. Chat langsung di web, cek jadwal, booking, keluhan, follow-up otomatis, dan persetujuan pemilik secara real time. Dibangun dengan Claude API.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -74,6 +74,11 @@
     .msg.user { align-self: flex-end; background: #7c3a1f; border-bottom-right-radius: 4px; }
     .msg.assistant { align-self: flex-start; background: var(--card2); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
     .msg.admin { align-self: flex-start; background: rgba(56,189,248,.12); border: 1px solid rgba(56,189,248,.35); border-bottom-left-radius: 4px; }
+    .msg.assistant.auto { border-style: dashed; border-color: rgba(224,138,98,.55); }
+    .fu-set { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid var(--line); font-size: .78rem; color: var(--muted); }
+    .fu-set select { background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: .8rem; min-height: 34px; }
+    .fu-bar { font-size: .74rem; color: var(--muted); padding: 6px 14px 0; min-height: 22px; font-family: 'JetBrains Mono', monospace; }
+    .fu-bar b { color: #f5b89a; }
     .msg .who { display: block; font-size: .68rem; color: var(--dim); margin-bottom: 2px; font-family: 'JetBrains Mono', monospace; }
     .acts { align-self: flex-start; display: flex; flex-wrap: wrap; gap: 5px; }
     .act { font-size: .7rem; font-family: 'JetBrains Mono', monospace; padding: 2px 8px; border-radius: 99px; background: rgba(74,222,128,.12); color: #86efac; border: 1px solid rgba(74,222,128,.3); }
@@ -133,7 +138,7 @@
       <a href="index.html#projek" onclick="closeOrGoBack(event)" class="pbi-back-btn" title="Kembali ke Portofolio"><i class="fa-solid fa-arrow-left"></i></a>
       <div class="pbi-branding">
         <div class="pbi-brand-title"><i class="fa-solid fa-robot" style="color:#f5b89a"></i><span>AdminPilot Live · Admin AI</span><span class="pbi-badge">Live</span></div>
-        <div class="pbi-brand-sub">Telegram + web chat • Booking & keluhan otomatis • Persetujuan pemilik • Claude API</div>
+        <div class="pbi-brand-sub">Web chat • Booking & keluhan otomatis • Follow-up otomatis • Persetujuan pemilik</div>
       </div>
     </div>
     <div class="pbi-topbar-right">
@@ -157,7 +162,6 @@
       <p class="lead">Silakan berperan sebagai pelanggan komunitas minisoccer Yuk Main Bola. Tanya jadwal, booking slot, batalkan, atau sampaikan keluhan. Admin AI membalas dalam hitungan detik dan bertindak langsung di database: slot berkurang, tiket tercatat, dan permintaan refund menunggu persetujuan saya sebagai pemilik. Dashboard di sebelah kanan ikut berubah secara real time.</p>
       <div class="row" style="margin-top:18px">
         <a href="#coba" class="btn btn-primary"><i class="fa-solid fa-comments"></i> Chat di halaman ini</a>
-        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-tg" id="tg-btn" style="display:none"><i class="fa-brands fa-telegram"></i> Chat di Telegram</a>
       </div>
       <p class="note">Bisnis demo: nama, slot, dan pembayaran disimulasikan, tidak ada uang sungguhan. Percakapan Anda hanya terlihat oleh Anda dan saya (pemilik).</p>
     </div>
@@ -171,7 +175,16 @@
             <div style="min-width:0"><h3>AdminPilot · Yuk Main Bola</h3><div class="dim" style="font-size:.74rem"><span class="dot-live" style="width:6px;height:6px"></span> online · biasanya membalas dalam hitungan detik</div></div>
             <button type="button" class="btn btn-ghost btn-sm" id="new-chat" style="margin-left:auto" title="Mulai percakapan baru"><i class="fa-solid fa-rotate"></i></button>
           </div>
+          <div class="fu-set">
+            <label for="fu-sel"><i class="fa-regular fa-clock"></i> Follow-up otomatis jika pelanggan diam:</label>
+            <select id="fu-sel" aria-label="Waktu follow-up otomatis">
+              <option value="5">5 menit</option>
+              <option value="10">10 menit</option>
+              <option value="0">Mati</option>
+            </select>
+          </div>
           <div class="chat-b" id="chat-b" aria-live="polite"></div>
+          <div class="fu-bar" id="fu-bar" aria-live="polite"></div>
           <div class="chips" id="chips"></div>
           <form class="chat-f" id="chat-f">
             <textarea id="chat-in" placeholder="Tulis pesan sebagai pelanggan..." aria-label="Pesan" maxlength="1200"></textarea>
@@ -198,23 +211,22 @@
       <span class="eyebrow">Cara kerja</span>
       <h2>Satu otak, dua kanal, bertindak sendiri, tetap diawasi manusia</h2>
       <div class="flow">
-        <div class="card"><span class="n">01 · PESAN MASUK</span><h3>Telegram atau web</h3><p>Pelanggan menulis bebas. Kedua kanal masuk ke agen dan database yang sama.</p></div>
+        <div class="card"><span class="n">01 · PESAN MASUK</span><h3>Web chat</h3><p>Pelanggan menulis bebas seperti chat dengan admin. Semua tercatat di database.</p></div>
         <div class="card"><span class="n">02 · BERPIKIR</span><h3 class="model-name">Model AI</h3><p>Membaca pesan, jadwal, dan riwayat pelanggan, lalu memutuskan tindakan.</p></div>
         <div class="card"><span class="n">03 · BERTINDAK</span><h3>8 tools database</h3><p>Booking, batal, lihat booking, catat minat, tiket keluhan, minta persetujuan, serahkan ke admin.</p></div>
-        <div class="card"><span class="n">04 · OTOMATIS</span><h3>Tiap pagi 09.00 WIB</h3><p>Pengingat H-1, follow-up calon pelanggan, dan laporan harian ke Telegram pemilik.</p></div>
+        <div class="card"><span class="n">04 · OTOMATIS</span><h3>Follow-up otomatis</h3><p>Pelanggan diam 5 atau 10 menit? AI menyapa lagi dengan pesan yang nyambung ke percakapan. Bisa diatur atau dimatikan.</p></div>
       </div>
       <div class="grid2">
         <div class="card box"><h3><i class="fa-solid fa-shield-halved" style="color:var(--accent)"></i> Batasan yang saya rancang</h3><ul>
           <li>Refund, diskon, dan kompensasi <b>tidak pernah dijanjikan AI</b>: masuk antrean persetujuan pemilik.</li>
           <li>Setiap tool terkunci pada pelanggan yang sedang chat, jadi tidak bisa mengubah booking orang lain.</li>
           <li>Batas 40 pesan per orang per hari dan batas biaya harian, agar demo publik aman.</li>
-          <li>Pelanggan bisa membalas STOP untuk berhenti menerima follow-up.</li>
+          <li>Follow-up hanya sekali per jeda diam, dan bisa dimatikan pelanggan dari chat.</li>
         </ul></div>
         <div class="card box"><h3><i class="fa-solid fa-code" style="color:var(--accent)"></i> Teknologi</h3><ul>
           <li><b>Model AI dengan tool use</b>: dirancang untuk Claude API resmi (Tool Runner + fallback otomatis), dan bisa diganti ke penyedia lain lewat pengaturan server. Model aktif: <span class="model-name">Model AI</span>.</li>
-          <li><b>Vercel Functions</b> untuk webhook Telegram, web chat, dashboard, dan job harian.</li>
+          <li><b>Vercel Functions</b> untuk web chat, follow-up otomatis, dashboard, dan panel pemilik.</li>
           <li><b>Neon Postgres</b>: kontak, pesan, booking, tiket, persetujuan, dan biaya harian.</li>
-          <li><b>Telegram Bot API</b>; pemilik menyetujui lewat perintah /setuju dan /tolak.</li>
         </ul></div>
       </div>
     </section>
@@ -253,9 +265,9 @@
       $('chips').innerHTML = SCEN.map(function (s) { return '<button type="button" class="chip">' + esc(s) + '</button>'; }).join('');
       var ACT = { booking: 'Booking dibuat', batal: 'Booking dibatalkan', lead: 'Minat dicatat', tiket: 'Tiket keluhan dibuat', persetujuan: 'Menunggu persetujuan pemilik', handoff: 'Diteruskan ke admin' };
 
-      function bubble(role, text) {
-        var who = role === 'user' ? 'Anda' : role === 'admin' ? 'Admin (manusia)' : 'AdminPilot';
-        var d = document.createElement('div'); d.className = 'msg ' + role;
+      function bubble(role, text, auto) {
+        var who = role === 'user' ? 'Anda' : role === 'admin' ? 'Admin (manusia)' : auto ? 'AdminPilot · follow-up otomatis' : 'AdminPilot';
+        var d = document.createElement('div'); d.className = 'msg ' + role + (auto ? ' auto' : '');
         d.innerHTML = '<span class="who">' + who + '</span>' + esc(text);
         body.appendChild(d); body.scrollTop = body.scrollHeight;
       }
@@ -267,15 +279,47 @@
       }
       function renderHistory(msgs) {
         body.innerHTML = ''; bubble('assistant', WELCOME);
-        msgs.forEach(function (m) { bubble(m.role, m.text); });
+        msgs.forEach(function (m) { bubble(m.role, m.text, m.auto); });
         shown = msgs.length;
       }
+
+      // ---------- silence follow-up (decided and sent by the server) ----------
+      var fuMinutes = 5, fuDueAt = null, fuSentNote = false;
+      function applyFollowup(j) {
+        if (typeof j.followup_minutes === 'number') { fuMinutes = j.followup_minutes; $('fu-sel').value = String(fuMinutes); }
+        fuDueAt = j.followup_due_at ? new Date(j.followup_due_at).getTime() : null;
+        renderFuBar();
+      }
+      function renderFuBar() {
+        var bar = $('fu-bar');
+        if (fuMinutes === 0) { bar.innerHTML = 'Follow-up otomatis dimatikan.'; return; }
+        if (fuDueAt) {
+          var left = Math.max(0, Math.round((fuDueAt - Date.now()) / 1000));
+          bar.innerHTML = left > 0 ? 'Belum dibalas · follow-up otomatis dalam <b>' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + '</b>' : 'Menyiapkan follow-up otomatis...';
+          return;
+        }
+        bar.innerHTML = fuSentNote ? 'Follow-up otomatis terkirim. AI tidak mengirim lagi sampai Anda membalas.' : 'Follow-up aktif: ' + fuMinutes + ' menit setelah balasan AI tanpa jawaban.';
+      }
+      setInterval(function () { if (fuDueAt) renderFuBar(); if (fuDueAt && Date.now() >= fuDueAt && !busy) loadHistory(); }, 1000);
+
       function loadHistory() {
-        return fetch('/api/chat?session=' + session).then(function (r) { return r.json(); }).then(function (j) {
+        return fetch('/api/chat?check=1&session=' + session).then(function (r) { return r.json(); }).then(function (j) {
           if (!j.ok) return;
-          if (j.messages.length !== shown) renderHistory(j.messages);
+          var before = shown;
+          if (j.messages.length !== shown) {
+            renderHistory(j.messages);
+            var lastMsg = j.messages[j.messages.length - 1];
+            if (j.messages.length > before && lastMsg && lastMsg.auto) { fuSentNote = true; say('AdminPilot mengirim follow-up otomatis'); refresh(); }
+          }
+          applyFollowup(j);
         }).catch(function () {});
       }
+      $('fu-sel').addEventListener('change', function () {
+        var m = Number(this.value);
+        fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session: session, action: 'settings', followup_minutes: m }) })
+          .then(function (r) { return r.json(); }).then(function (j) { if (j.ok) { applyFollowup(j); say(m ? 'Follow-up otomatis: ' + m + ' menit' : 'Follow-up otomatis dimatikan'); } else say(j.error || 'Gagal'); })
+          .catch(function () { say('Gagal menyimpan pengaturan'); });
+      });
       function send(text) {
         text = (text || '').trim(); if (!text || busy) return;
         busy = true; $('send').disabled = true; $('chat-in').value = '';
@@ -285,7 +329,7 @@
           .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'Server tidak merespons.' }; }); })
           .then(function (j) {
             ty.remove();
-            if (j.ok) { bubble('assistant', j.reply); actionsChip(j.actions); shown += 2; refresh(); }
+            if (j.ok) { bubble('assistant', j.reply); actionsChip(j.actions); shown += 2; fuSentNote = false; applyFollowup(j); refresh(); }
             else { var d = document.createElement('div'); d.className = 'msg admin'; d.innerHTML = '<span class="who">Sistem</span>' + esc(j.error || 'Gagal.'); body.appendChild(d); }
           })
           .catch(function () { ty.remove(); say('Tidak bisa menghubungi server'); })
@@ -294,7 +338,7 @@
       $('chat-f').addEventListener('submit', function (e) { e.preventDefault(); send($('chat-in').value); });
       $('chat-in').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(this.value); } });
       $('chips').addEventListener('click', function (e) { var c = e.target.closest('.chip'); if (c) send(c.textContent); });
-      $('new-chat').addEventListener('click', function () { session = uuid(); store('ap-session', session); shown = 0; renderHistory([]); say('Percakapan baru dimulai'); });
+      $('new-chat').addEventListener('click', function () { session = uuid(); store('ap-session', session); shown = 0; fuSentNote = false; renderHistory([]); applyFollowup({ followup_minutes: 5, followup_due_at: null }); say('Percakapan baru dimulai'); });
       renderHistory([]); loadHistory();
       setInterval(function () { if (!busy && !document.hidden) loadHistory(); }, 10000);
 
@@ -306,10 +350,9 @@
         return fetch('/api/dashboard', { headers: ownerPass ? { 'x-passcode': ownerPass } : {} }).then(function (r) { return r.json(); }).then(function (d) {
           if (!d.ok) { $('feed').innerHTML = '<div class="empty">' + esc(d.error || 'Belum tersambung ke database.') + '</div>'; return; }
           if (d.model) document.querySelectorAll('.model-name').forEach(function (el) { el.textContent = d.model; });
-          if (d.bot) { var b = $('tg-btn'); b.href = 'https://t.me/' + encodeURIComponent(d.bot); b.style.display = ''; }
           var s = d.stats;
           $('stats').innerHTML = stat('Pelanggan', s.kontak, s.aktif_24j + ' aktif 24 jam') + stat('Booking aktif', s.booking, 'dibuat oleh AI') + stat('Tiket & persetujuan', s.tiket_terbuka + ' · ' + s.persetujuan, 'terbuka · menunggu') + stat('Respons AI', s.respons_ms ? (s.respons_ms / 1000).toFixed(1) + ' dtk' : '–', 'rata-rata 50 balasan') +
-            stat('Pesan masuk', s.pesan_total, 'Telegram + web') + stat('Kerja otomatis', s.otomatis, 'follow-up & pengingat') + stat('Biaya hari ini', 'Rp' + d.cost_today.idr.toLocaleString('id-ID'), d.cost_today.requests + ' panggilan Claude') + stat('Batas harian', '$' + d.cost_today.budget_usd, 'pengaman demo publik');
+            stat('Pesan masuk', s.pesan_total, 'dari web chat') + stat('Follow-up otomatis', s.otomatis, 'terkirim saat pelanggan diam') + stat('Biaya hari ini', 'Rp' + d.cost_today.idr.toLocaleString('id-ID'), d.cost_today.requests + ' panggilan Claude') + stat('Batas harian', '$' + d.cost_today.budget_usd, 'pengaman demo publik');
           $('feed').innerHTML = d.events.length ? d.events.map(function (e) {
             var ic = EV[e.kind] || ['fa-circle', '#a8a29e'];
             return '<div class="ev"><div class="ev-ic" style="background:' + ic[1] + '22;color:' + ic[1] + '"><i class="fa-solid ' + ic[0] + '"></i></div><div style="min-width:0"><div>' + esc(e.detail) + '</div><div class="t">' + esc(e.who || 'Sistem') + (e.channel ? ' · ' + (e.channel === 'telegram' ? 'Telegram' : 'Web') : '') + ' · ' + ago(e.at) + '</div></div></div>';
@@ -326,7 +369,7 @@
 
       // ---------- owner panel ----------
       function renderOwner(d) {
-        var html = '<div class="row" style="margin-bottom:12px"><button class="btn btn-ghost btn-sm" data-act="setup"><i class="fa-solid fa-plug"></i> Inisialisasi sistem (tabel + webhook Telegram)</button></div><div id="setup-out" class="note" style="margin-bottom:10px"></div>' +
+        var html = '<div class="row" style="margin-bottom:12px"><button class="btn btn-ghost btn-sm" data-act="setup"><i class="fa-solid fa-plug"></i> Siapkan database</button></div><div id="setup-out" class="note" style="margin-bottom:10px"></div>' +
           '<h3 style="margin:4px 0 8px">Menunggu persetujuan (' + d.approvals.length + ')</h3>' + (d.approvals.length ? d.approvals.map(function (a) {
           return '<div class="owner-item"><b>#' + a.id + ' · ' + esc(a.kind) + '</b> dari ' + esc(a.name || 'Pelanggan') + ' (' + esc(a.channel) + ')<div class="muted">' + esc(a.detail) + '</div><input placeholder="Catatan untuk pelanggan (opsional)" data-note="' + a.id + '"><div class="row" style="margin-top:8px"><button class="btn btn-primary btn-sm" data-act="approve" data-id="' + a.id + '">Setujui</button><button class="btn btn-ghost btn-sm" data-act="reject" data-id="' + a.id + '">Tolak</button></div></div>';
         }).join('') : '<div class="empty">Tidak ada.</div>') +

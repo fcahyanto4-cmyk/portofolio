@@ -83,7 +83,11 @@ export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS telegram_updates (
     update_id BIGINT PRIMARY KEY,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-  )`
+  )`,
+  // Silence follow-up: minutes of customer silence before the AI nudges (0 = off).
+  `ALTER TABLE contacts ADD COLUMN IF NOT EXISTS followup_minutes INT NOT NULL DEFAULT 5`,
+  `ALTER TABLE contacts ADD COLUMN IF NOT EXISTS last_auto_followup_at TIMESTAMPTZ`,
+  `ALTER TABLE messages ADD COLUMN IF NOT EXISTS auto BOOLEAN NOT NULL DEFAULT FALSE`
 ];
 
 export async function migrate() {

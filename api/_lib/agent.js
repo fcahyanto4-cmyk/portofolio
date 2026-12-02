@@ -304,10 +304,11 @@ export async function runAgent(contact, userText) {
 }
 
 // Short personalised follow-up written by Claude (no tools), used by the daily job.
-export async function writeFollowup(contact, history, kind) {
+export async function writeFollowup(contact, history, kind, minutes = 0) {
   const brief = {
     lead: 'Pelanggan pernah bertanya tapi belum booking. Tulis follow-up ramah yang mengingatkan jadwal terdekat dan sisa slot, satu ajakan jelas, dan tawarkan berhenti dihubungi dengan membalas STOP.',
-    reaktivasi: 'Member yang sudah lama tidak main. Sapa hangat dan ajak main lagi minggu ini.'
+    reaktivasi: 'Member yang sudah lama tidak main. Sapa hangat dan ajak main lagi minggu ini.',
+    diam: `Pelanggan belum membalas selama ${minutes} menit setelah balasan terakhirmu. Tulis SATU follow-up singkat (maksimal 2 kalimat) yang nyambung dengan topik terakhir: misalnya mengingatkan sisa slot yang sedang dibahas, menawarkan bantu booking, atau menanyakan apakah masih ada yang ingin ditanyakan. Jangan mengulang pesan sebelumnya, jangan terdengar memaksa. Kalau percakapan sudah selesai (misalnya booking beres atau pelanggan berpamitan), cukup sapaan singkat menawarkan bantuan lain.`
   }[kind] || '';
   const schedule = (await scheduleWithSlots(7)).slice(0, 4).map((s) => `${s.label} ${s.tanggal} jam ${s.time} (sisa ${s.sisa})`).join('; ');
   const system = 'Kamu admin Yuk Main Bola (komunitas mabar minisoccer, bisnis demo portofolio). Tulis SATU pesan WhatsApp/Telegram singkat (maksimal 3 kalimat), bahasa Indonesia santai sopan, sapa "Kak". Jangan menjanjikan diskon atau refund. Tulis hanya isi pesannya.';
