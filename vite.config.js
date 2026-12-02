@@ -48,18 +48,27 @@ function copyStaticAssetsPlugin() {
   };
 }
 
-// Local dev only: serve the Vercel function /api/adminpilot from the Vite dev server.
-// On Vercel the file in api/ runs as a serverless function instead.
-function adminpilotDevApi() {
+// Local dev only: serve the Vercel functions in api/*.js from the Vite dev server,
+// with secrets read from .env.local (created by `vercel env pull .env.local`).
+// On Vercel these files run as serverless functions instead.
+function devApiFunctions() {
   return {
-    name: 'adminpilot-dev-api',
+    name: 'dev-api-functions',
     apply: 'serve',
     configureServer(server) {
-      server.middlewares.use('/api/adminpilot', async (req, res) => {
-        const url = new URL('./api/adminpilot.js', import.meta.url).href + '?t=' + Date.now();
-        const mod = await import(url);
-        req.__adminpilotDev = true; // skip the passcode on localhost
-        await mod.default(req, res);
+      if (fs.existsSync('.env.local') && process.loadEnvFile) process.loadEnvFile('.env.local');
+      server.middlewares.use('/api', async (req, res, next) => {
+        const name = (req.url || '').split('?')[0].replace(/^\/+/, '');
+        const file = resolve(rootDir, 'api', name + '.js');
+        if (!/^[a-z]+$/.test(name) || !fs.existsSync(file)) return next();
+        try {
+          const mod = await import(new URL('./api/' + name + '.js', import.meta.url).href + '?t=' + Date.now());
+          await mod.default(req, res);
+        } catch (err) {
+          console.error(err);
+          res.statusCode = 500;
+          res.end(JSON.stringify({ ok: false, error: String(err.message || err) }));
+        }
       });
     }
   };
@@ -75,6 +84,6 @@ export default defineConfig({
   },
   plugins: [
     copyStaticAssetsPlugin(),
-    adminpilotDevApi()
+    devApiFunctions()
   ]
 });

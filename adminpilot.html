@@ -4,146 +4,125 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AdminPilot: Asisten Admin Marketing dengan Claude — Fajar Sidiq Cahyanto</title>
-  <meta name="description"
-    content="AdminPilot: aplikasi asisten admin marketing berbasis Claude (Anthropic). Memilah inbox pelanggan dan menulis draf balasan, merencanakan follow-up, menyusun kalender konten, dan membuat laporan mingguan. Manusia tetap menyetujui setiap pesan.">
-
+  <title>AdminPilot Live: Admin AI Yuk Main Bola — Fajar Sidiq Cahyanto</title>
+  <meta name="description" content="AdminPilot Live: admin AI yang benar-benar berjalan. Chat lewat Telegram atau web, cek jadwal, booking, keluhan, dan persetujuan pemilik secara real time. Dibangun dengan Claude API.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
   <style>
     :root {
-      --bg: #0b0a09; --card: #141210; --card2: #1c1916; --line: rgba(255, 255, 255, 0.08); --line2: rgba(255, 255, 255, 0.18);
+      --bg: #0b0a09; --card: #141210; --card2: #1c1916; --line: rgba(255,255,255,.08); --line2: rgba(255,255,255,.18);
       --text: #fafaf9; --muted: #a8a29e; --dim: #78716c;
-      --accent: #e08a62; --accent-soft: rgba(224, 138, 98, 0.13); --accent-line: rgba(224, 138, 98, 0.38);
-      --green: #4ade80; --sky: #38bdf8; --amber: #fbbf24; --rose: #fb7185; --violet: #a78bfa;
+      --accent: #e08a62; --accent-soft: rgba(224,138,98,.13); --accent-line: rgba(224,138,98,.38);
+      --green: #4ade80; --sky: #38bdf8; --amber: #fbbf24; --rose: #fb7185; --violet: #a78bfa; --tg: #2aabee;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
-    a { color: inherit; }
-    button, input, textarea, select { font-family: inherit; }
+    a { color: inherit; } button, input, textarea { font-family: inherit; }
 
-    /* UNIFORM PORTFOLIO TOPBAR */
-    .pbi-topbar { position: sticky; top: 0; z-index: 1050; background: #0b1c32; color: #fff; height: 56px; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+    .pbi-topbar { position: sticky; top: 0; z-index: 1050; background: #0b1c32; color: #fff; height: 56px; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid rgba(255,255,255,.1); }
     body.in-iframe .pbi-topbar { display: none !important; }
     .pbi-topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .pbi-back-btn { width: 32px; height: 32px; border-radius: 6px; background: rgba(255, 255, 255, 0.12); color: #fff; display: flex; align-items: center; justify-content: center; text-decoration: none; flex-shrink: 0; }
-    .pbi-back-btn:hover { background: rgba(255, 255, 255, 0.25); }
+    .pbi-back-btn { width: 32px; height: 32px; border-radius: 6px; background: rgba(255,255,255,.12); color: #fff; display: flex; align-items: center; justify-content: center; text-decoration: none; flex-shrink: 0; }
     .pbi-branding { min-width: 0; }
     .pbi-brand-title { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; line-height: 1.2; }
-    .pbi-badge { font-size: 10px; font-family: 'JetBrains Mono', monospace; padding: 2px 6px; border-radius: 4px; font-weight: 600; text-transform: uppercase; white-space: nowrap; background: rgba(224, 138, 98, 0.2); color: #f5b89a; border: 1px solid rgba(224, 138, 98, 0.45); }
-    .pbi-brand-sub { font-size: 11px; color: rgba(255, 255, 255, 0.7); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+    .pbi-badge { font-size: 10px; font-family: 'JetBrains Mono', monospace; padding: 2px 6px; border-radius: 4px; font-weight: 600; text-transform: uppercase; white-space: nowrap; background: rgba(74,222,128,.18); color: #86efac; border: 1px solid rgba(74,222,128,.4); }
+    .pbi-brand-sub { font-size: 11px; color: rgba(255,255,255,.7); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
     .pbi-topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .topbar-actions { display: flex; gap: 6px; }
-    .topbar-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.8); background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); text-decoration: none; white-space: nowrap; }
-    .topbar-pill:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
-    .pbi-exit-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 6px; color: #fff; text-decoration: none; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .topbar-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: rgba(255,255,255,.8); background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); text-decoration: none; white-space: nowrap; }
+    .pbi-exit-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); border-radius: 6px; color: #fff; text-decoration: none; font-size: 12px; font-weight: 600; white-space: nowrap; }
     @media (max-width: 1000px) { .topbar-actions { display: none; } }
 
-    .container { max-width: 1160px; margin: 0 auto; padding: 36px 24px 80px; }
-    section { margin-top: 64px; scroll-margin-top: 80px; }
-    .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-weight: 600; margin-bottom: 6px; display: block; }
-    h1 { font-size: clamp(1.75rem, 3.8vw, 2.6rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; }
-    h2 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
-    h3 { font-size: 0.98rem; font-weight: 700; }
-    .lead { color: var(--muted); font-size: 0.98rem; max-width: 800px; margin-top: 12px; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px 80px; }
+    section { margin-top: 60px; scroll-margin-top: 80px; }
+    .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); font-weight: 600; margin-bottom: 6px; display: block; }
+    h1 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.12; }
+    h2 { font-size: clamp(1.2rem, 2.3vw, 1.55rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
+    h3 { font-size: .95rem; font-weight: 700; }
+    .lead { color: var(--muted); font-size: .97rem; max-width: 820px; margin-top: 10px; }
     .muted { color: var(--muted); } .dim { color: var(--dim); } .mono { font-family: 'JetBrains Mono', monospace; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 99px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-family: 'JetBrains Mono', monospace; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 99px; font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; font-family: 'JetBrains Mono', monospace; }
+    .b-live { background: rgba(74,222,128,.12); color: #86efac; border: 1px solid rgba(74,222,128,.35); }
     .b-acc { background: var(--accent-soft); color: #f5b89a; border: 1px solid var(--accent-line); }
-    .b-green { background: rgba(74, 222, 128, 0.1); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.3); }
-    .b-sky { background: rgba(56, 189, 248, 0.1); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: all 0.15s; min-height: 42px; }
+    .b-sky { background: rgba(56,189,248,.1); color: #7dd3fc; border: 1px solid rgba(56,189,248,.3); }
+    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 rgba(74,222,128,.6); animation: pulse 1.8s infinite; display: inline-block; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(74,222,128,.55); } 70% { box-shadow: 0 0 0 8px rgba(74,222,128,0); } 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); } }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: .88rem; text-decoration: none; border: 1px solid transparent; cursor: pointer; min-height: 42px; }
     .btn-primary { background: #c96b44; color: #fff; } .btn-primary:hover { background: #b45c37; }
-    .btn-ghost { background: rgba(255, 255, 255, 0.05); border-color: var(--line); color: var(--text); } .btn-ghost:hover { border-color: var(--line2); }
-    .btn-sm { padding: 6px 11px; font-size: 0.78rem; min-height: 34px; border-radius: 8px; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn:focus-visible, .tab:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid #f5b89a; outline-offset: 2px; }
+    .btn-tg { background: var(--tg); color: #fff; } .btn-tg:hover { filter: brightness(1.08); }
+    .btn-ghost { background: rgba(255,255,255,.05); border-color: var(--line); color: var(--text); } .btn-ghost:hover { border-color: var(--line2); }
+    .btn-sm { padding: 6px 11px; font-size: .78rem; min-height: 34px; border-radius: 8px; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn:focus-visible, input:focus-visible, textarea:focus-visible, .chip:focus-visible { outline: 2px solid #f5b89a; outline-offset: 2px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; }
 
-    /* Hero */
-    .hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: center; }
-    .stance { padding: 20px; }
-    .stance h3 { font-size: 0.86rem; color: var(--muted); font-weight: 600; margin-bottom: 12px; }
-    .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .vs div { border-radius: 12px; padding: 12px; font-size: 0.82rem; }
-    .vs .old { background: rgba(255, 255, 255, 0.03); border: 1px dashed var(--line2); color: var(--muted); }
-    .vs .new { background: var(--accent-soft); border: 1px solid var(--accent-line); }
-    .vs b { display: block; font-size: 0.78rem; margin-bottom: 6px; }
-    .vs ul { padding-left: 16px; } .vs li { margin: 3px 0; }
-    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
-    .stat { padding: 14px 16px; } .stat .k { font-size: 0.76rem; color: var(--muted); } .stat .v { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; } .stat .h { font-size: 0.72rem; color: var(--dim); }
-    @media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    /* Layout */
+    .live { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.25fr); gap: 16px; margin-top: 22px; align-items: start; }
+    @media (max-width: 980px) { .live { grid-template-columns: minmax(0, 1fr); } }
 
-    /* Workspace */
-    .tabs { display: flex; gap: 6px; margin-top: 22px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 10px; font-size: 0.86rem; font-weight: 700; color: var(--muted); border: 1px solid var(--line); background: var(--card); white-space: nowrap; flex-shrink: 0; }
-    .tab.active { color: var(--text); background: var(--accent-soft); border-color: var(--accent-line); }
-    .ws { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); gap: 14px; margin-top: 12px; align-items: start; }
-    @media (max-width: 980px) { .ws { grid-template-columns: minmax(0, 1fr); } }
-    .panel-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-    .panel-b { padding: 16px; }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-    .field input, .field textarea { width: 100%; background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 0.84rem; resize: vertical; }
-    .field textarea { min-height: 120px; line-height: 1.5; }
-    .field textarea.code { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; min-height: 170px; white-space: pre; }
-    .hint { font-size: 0.74rem; color: var(--dim); margin-top: 4px; }
-    .run-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-    .meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 0.74rem; color: var(--dim); font-family: 'JetBrains Mono', monospace; }
-    .meta .src { color: var(--green); }
-    .meta .src.live { color: var(--accent); }
-    .empty { text-align: center; padding: 40px 16px; color: var(--muted); font-size: 0.88rem; }
-    .empty i { font-size: 1.6rem; color: var(--dim); display: block; margin-bottom: 10px; }
-    .loading { display: flex; align-items: center; gap: 10px; padding: 30px 16px; justify-content: center; color: var(--muted); font-size: 0.88rem; }
-    .spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line2); border-top-color: var(--accent); animation: sp 0.8s linear infinite; }
-    @keyframes sp { to { transform: rotate(360deg); } }
-    .err { margin: 16px; padding: 12px 14px; border-radius: 10px; background: rgba(251, 113, 133, 0.1); border: 1px solid rgba(251, 113, 133, 0.35); color: #fecdd3; font-size: 0.86rem; }
+    /* Chat */
+    .chat { display: flex; flex-direction: column; height: 640px; overflow: hidden; }
+    @media (max-width: 640px) { .chat { height: 560px; } }
+    .chat-h { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #7c3a1f, #e08a62); display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
+    .chat-b { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: radial-gradient(circle at 20% 0%, rgba(224,138,98,.05), transparent 50%); }
+    .msg { max-width: 86%; padding: 9px 12px; border-radius: 14px; font-size: .88rem; white-space: pre-wrap; word-wrap: break-word; }
+    .msg.user { align-self: flex-end; background: #7c3a1f; border-bottom-right-radius: 4px; }
+    .msg.assistant { align-self: flex-start; background: var(--card2); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+    .msg.admin { align-self: flex-start; background: rgba(56,189,248,.12); border: 1px solid rgba(56,189,248,.35); border-bottom-left-radius: 4px; }
+    .msg .who { display: block; font-size: .68rem; color: var(--dim); margin-bottom: 2px; font-family: 'JetBrains Mono', monospace; }
+    .acts { align-self: flex-start; display: flex; flex-wrap: wrap; gap: 5px; }
+    .act { font-size: .7rem; font-family: 'JetBrains Mono', monospace; padding: 2px 8px; border-radius: 99px; background: rgba(74,222,128,.12); color: #86efac; border: 1px solid rgba(74,222,128,.3); }
+    .typing { align-self: flex-start; display: flex; gap: 4px; padding: 12px 14px; background: var(--card2); border-radius: 14px; }
+    .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
+    .typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px 0; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { all: unset; cursor: pointer; flex-shrink: 0; font-size: .76rem; padding: 6px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--card2); color: var(--muted); white-space: nowrap; }
+    .chip:hover { color: var(--text); border-color: var(--line2); }
+    .chat-f { display: flex; gap: 8px; padding: 10px 12px 12px; }
+    .chat-f textarea { flex: 1; resize: none; height: 44px; max-height: 120px; background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: .88rem; }
+    .send { width: 44px; height: 44px; border-radius: 12px; border: 0; background: #c96b44; color: #fff; cursor: pointer; flex-shrink: 0; }
+    .send:disabled { opacity: .5; }
 
-    /* Result pieces */
-    .summary { padding: 12px 14px; border-radius: 12px; background: var(--card2); border: 1px solid var(--line); font-size: 0.88rem; margin-bottom: 12px; }
-    .r-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: rgba(255, 255, 255, 0.015); }
-    .r-item.approved { border-color: rgba(74, 222, 128, 0.45); }
-    .r-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .r-title { font-weight: 700; font-size: 0.9rem; margin-right: 4px; }
-    .pill { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; font-family: 'JetBrains Mono', monospace; }
-    .r-text { font-size: 0.84rem; color: #e7e5e4; margin-top: 6px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-    .chip { font-size: 0.72rem; padding: 2px 8px; border-radius: 6px; background: var(--card2); border: 1px solid var(--line); color: var(--muted); }
-    .draft { margin-top: 8px; background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 0.84rem; white-space: pre-wrap; color: #f5f5f4; }
-    .warn { margin-top: 8px; font-size: 0.8rem; color: #fde68a; display: flex; gap: 8px; }
-    .next { margin-top: 6px; font-size: 0.78rem; color: var(--muted); }
-    .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .week { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    @media (max-width: 640px) { .week { grid-template-columns: minmax(0, 1fr); } }
-    .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    th { text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; text-transform: uppercase; color: var(--dim); background: var(--card2); padding: 8px 10px; white-space: nowrap; }
-    td { padding: 8px 10px; border-top: 1px solid var(--line); vertical-align: top; }
-    .bul { padding-left: 18px; font-size: 0.85rem; color: #e7e5e4; } .bul li { margin: 4px 0; }
-    .sub-h { font-size: 0.8rem; font-weight: 700; color: var(--muted); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    /* Dashboard */
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .stat { padding: 12px 14px; } .stat .k { font-size: .72rem; color: var(--muted); } .stat .v { font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em; } .stat .h { font-size: .68rem; color: var(--dim); }
+    @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .panel { margin-top: 10px; } .panel-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    .panel-b { padding: 12px 14px; }
+    .slot { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; font-size: .82rem; }
+    .bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; } .bar i { display: block; height: 100%; border-radius: 99px; }
+    .feed { max-height: 300px; overflow-y: auto; }
+    .ev { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .82rem; }
+    .ev:last-child { border-bottom: 0; }
+    .ev-ic { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: .78rem; }
+    .ev .t { font-size: .7rem; color: var(--dim); font-family: 'JetBrains Mono', monospace; }
+    .empty { color: var(--dim); font-size: .84rem; padding: 14px 0; text-align: center; }
+    .note { font-size: .76rem; color: var(--dim); margin-top: 8px; }
 
-    /* How it works */
-    .flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
-    .flow .card { padding: 14px; } .flow .n { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--accent); font-weight: 700; }
-    .flow p { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
-    @media (max-width: 960px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    /* Owner */
+    .owner-item { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: .84rem; }
+    .owner-item textarea, .owner-item input { width: 100%; margin-top: 6px; background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: .82rem; }
+    .conv-msg { font-size: .8rem; padding: 2px 0; } .conv-msg b { color: var(--muted); font-weight: 600; }
+
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+    .flow .card { padding: 14px; } .flow .n { font-family: 'JetBrains Mono', monospace; font-size: .7rem; color: var(--accent); font-weight: 700; }
+    .flow p, .box li { font-size: .84rem; color: var(--muted); }
+    .flow p { margin-top: 6px; }
+    @media (max-width: 900px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 520px) { .flow { grid-template-columns: minmax(0, 1fr); } }
-    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
     @media (max-width: 820px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
-    .box { padding: 16px 18px; } .box ul { padding-left: 18px; font-size: 0.86rem; color: #e7e5e4; } .box li { margin: 5px 0; }
-    .compare td:nth-child(2) { color: var(--muted); } .compare td:nth-child(3) { color: #fde4d6; }
-
-    /* Passcode modal */
-    .modal-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; }
-    .modal-bg.open { display: flex; }
-    .modal { width: 100%; max-width: 420px; padding: 20px; }
-    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0; background: #7c2d12; color: #fff7ed; padding: 10px 16px; border-radius: 10px; font-size: 0.86rem; font-weight: 600; z-index: 3000; transition: all 0.25s; pointer-events: none; }
+    .box { padding: 16px 18px; } .box ul { padding-left: 18px; margin-top: 8px; } .box li { margin: 5px 0; color: #e7e5e4; }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0; background: #7c2d12; color: #fff7ed; padding: 10px 16px; border-radius: 10px; font-size: .86rem; font-weight: 600; z-index: 3000; transition: all .25s; pointer-events: none; }
     .toast.show { opacity: 1; transform: translateX(-50%); }
-    footer { margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--dim); font-size: 0.84rem; }
+    footer { margin-top: 64px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--dim); font-size: .84rem; }
   </style>
   <link rel="stylesheet" href="assets/css/mobile.css">
 </head>
@@ -153,343 +132,228 @@
     <div class="pbi-topbar-left">
       <a href="index.html#projek" onclick="closeOrGoBack(event)" class="pbi-back-btn" title="Kembali ke Portofolio"><i class="fa-solid fa-arrow-left"></i></a>
       <div class="pbi-branding">
-        <div class="pbi-brand-title"><i class="fa-solid fa-wand-magic-sparkles" style="color:#f5b89a"></i><span>AdminPilot · Asisten Admin Marketing</span><span class="pbi-badge">Claude API</span></div>
-        <div class="pbi-brand-sub">Inbox pelanggan • Rencana follow-up • Kalender konten • Laporan mingguan • Disetujui manusia</div>
+        <div class="pbi-brand-title"><i class="fa-solid fa-robot" style="color:#f5b89a"></i><span>AdminPilot Live · Admin AI</span><span class="pbi-badge">Live</span></div>
+        <div class="pbi-brand-sub">Telegram + web chat • Booking & keluhan otomatis • Persetujuan pemilik • Claude API</div>
       </div>
     </div>
     <div class="pbi-topbar-right">
       <div class="topbar-actions">
-        <a href="#coba" class="topbar-pill"><i class="fa-solid fa-play"></i> <span>Coba</span></a>
+        <a href="#coba" class="topbar-pill"><i class="fa-solid fa-comments"></i> <span>Coba</span></a>
         <a href="#cara-kerja" class="topbar-pill"><i class="fa-solid fa-gears"></i> <span>Cara kerja</span></a>
-        <a href="#dampak" class="topbar-pill"><i class="fa-solid fa-gauge-high"></i> <span>Dampak</span></a>
+        <a href="#pemilik" class="topbar-pill"><i class="fa-solid fa-user-shield"></i> <span>Pemilik</span></a>
       </div>
       <a href="index.html#projek" onclick="closeOrGoBack(event)" class="pbi-exit-btn"><span>Kembali ke Portofolio</span><i class="fa-solid fa-xmark"></i></a>
     </div>
   </header>
 
   <main class="container">
-    <!-- HERO -->
-    <div class="hero">
-      <div>
-        <div class="badges">
-          <span class="badge b-acc"><i class="fa-solid fa-wand-magic-sparkles"></i> Claude Opus 5.5</span>
-          <span class="badge b-green">Disetujui manusia</span>
-          <span class="badge b-sky">Admin marketing</span>
-        </div>
-        <h1>AdminPilot: pekerjaan admin marketing yang rutin, dikerjakan lebih cepat dengan Claude</h1>
-        <p class="lead">
-          Saya membangun aplikasi ini untuk pekerjaan admin marketing sehari-hari di komunitas minisoccer Yuk Main Bola:
-          memilah pesan pelanggan, menulis draf balasan, menentukan siapa yang perlu di-follow-up, menyusun kalender konten,
-          dan membuat laporan mingguan. Claude menyiapkan semuanya dalam hitungan detik; saya yang memeriksa, mengubah,
-          dan memutuskan apa yang dikirim.
-        </p>
-        <div class="run-row" style="margin-top:20px">
-          <a href="#coba" class="btn btn-primary"><i class="fa-solid fa-play"></i> Coba AdminPilot</a>
-          <a href="#cara-kerja" class="btn btn-ghost"><i class="fa-solid fa-gears"></i> Lihat cara kerjanya</a>
-        </div>
+    <div>
+      <div class="badges">
+        <span class="badge b-live"><span class="dot-live"></span> Berjalan sekarang</span>
+        <span class="badge b-acc"><i class="fa-solid fa-wand-magic-sparkles"></i> Claude Opus 5.5</span>
+        <span class="badge b-sky">Admin marketing</span>
       </div>
-      <div class="card stance">
-        <h3>Admin konvensional vs. admin yang memakai teknologi</h3>
-        <div class="vs">
-          <div class="old"><b>Biasanya</b><ul><li>Membalas chat satu per satu dari nol</li><li>Lupa follow-up karena tidak tercatat</li><li>Ide konten dicari mendadak</li><li>Laporan disusun manual tiap Senin</li></ul></div>
-          <div class="new"><b>Dengan AdminPilot</b><ul><li>Inbox terpilah, draf balasan siap diperiksa</li><li>Daftar follow-up harian otomatis</li><li>Kalender konten seminggu dari satu brief</li><li>Laporan rapat dari data CSV</li></ul></div>
-        </div>
+      <h1>AdminPilot Live: admin AI yang benar-benar bekerja, bukan sekadar presentasi</h1>
+      <p class="lead">Silakan berperan sebagai pelanggan komunitas minisoccer Yuk Main Bola. Tanya jadwal, booking slot, batalkan, atau sampaikan keluhan. Admin AI membalas dalam hitungan detik dan bertindak langsung di database: slot berkurang, tiket tercatat, dan permintaan refund menunggu persetujuan saya sebagai pemilik. Dashboard di sebelah kanan ikut berubah secara real time.</p>
+      <div class="row" style="margin-top:18px">
+        <a href="#coba" class="btn btn-primary"><i class="fa-solid fa-comments"></i> Chat di halaman ini</a>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-tg" id="tg-btn" style="display:none"><i class="fa-brands fa-telegram"></i> Chat di Telegram</a>
       </div>
+      <p class="note">Bisnis demo: nama, slot, dan pembayaran disimulasikan, tidak ada uang sungguhan. Percakapan Anda hanya terlihat oleh Anda dan saya (pemilik).</p>
     </div>
-    <div class="stats" id="stats"></div>
 
-    <!-- WORKSPACE -->
     <section id="coba">
-      <span class="eyebrow">01 / Coba langsung</span>
-      <h2>Empat pekerjaan admin, satu tempat</h2>
-      <p class="lead">Hasil yang tampil adalah <b>rekaman asli dari Claude</b> untuk contoh input di sebelah kiri. Mode <b>live</b> memanggil Claude saat itu juga dan memakai passcode, yang saya berikan saat wawancara.</p>
-      <div class="tabs" role="tablist" id="tabs"></div>
-      <div class="ws">
-        <div class="card">
-          <div class="panel-h"><h3 id="in-title">Input</h3><button type="button" class="btn btn-ghost btn-sm" id="reset"><i class="fa-solid fa-rotate-left"></i> Contoh awal</button></div>
-          <div class="panel-b" id="in-body"></div>
-        </div>
-        <div class="card">
-          <div class="panel-h">
-            <h3 id="out-title">Hasil</h3>
-            <div class="run-row">
-              <button type="button" class="btn btn-ghost btn-sm" id="show-rec"><i class="fa-solid fa-film"></i> Hasil rekaman</button>
-              <button type="button" class="btn btn-primary btn-sm" id="run-live"><i class="fa-solid fa-bolt"></i> Jalankan live</button>
-            </div>
+      <div class="live">
+        <!-- Chat -->
+        <div class="card chat" aria-label="Chat dengan AdminPilot">
+          <div class="chat-h">
+            <div class="avatar">AP</div>
+            <div style="min-width:0"><h3>AdminPilot · Yuk Main Bola</h3><div class="dim" style="font-size:.74rem"><span class="dot-live" style="width:6px;height:6px"></span> online · biasanya membalas dalam hitungan detik</div></div>
+            <button type="button" class="btn btn-ghost btn-sm" id="new-chat" style="margin-left:auto" title="Mulai percakapan baru"><i class="fa-solid fa-rotate"></i></button>
           </div>
-          <div class="panel-b" style="padding-top:12px">
-            <div class="meta" id="out-meta"></div>
-            <div id="out-body" style="margin-top:10px"></div>
+          <div class="chat-b" id="chat-b" aria-live="polite"></div>
+          <div class="chips" id="chips"></div>
+          <form class="chat-f" id="chat-f">
+            <textarea id="chat-in" placeholder="Tulis pesan sebagai pelanggan..." aria-label="Pesan" maxlength="1200"></textarea>
+            <button type="submit" class="send" id="send" aria-label="Kirim"><i class="fa-solid fa-paper-plane"></i></button>
+          </form>
+        </div>
+
+        <!-- Live dashboard -->
+        <div>
+          <div class="stats" id="stats"></div>
+          <div class="card panel">
+            <div class="panel-h"><h3><i class="fa-solid fa-bolt" style="color:var(--accent)"></i> Aktivitas agen, real time</h3><span class="mono dim" style="font-size:.7rem" id="updated"></span></div>
+            <div class="panel-b feed" id="feed"><div class="empty">Memuat...</div></div>
+          </div>
+          <div class="card panel">
+            <div class="panel-h"><h3><i class="fa-regular fa-calendar" style="color:var(--accent)"></i> Slot sesi 2 minggu ke depan</h3><span class="mono dim" style="font-size:.7rem">kapasitas 15</span></div>
+            <div class="panel-b" id="slots"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- HOW IT WORKS -->
     <section id="cara-kerja">
-      <span class="eyebrow">02 / Cara kerja</span>
-      <h2>AI menyiapkan, manusia memutuskan</h2>
+      <span class="eyebrow">Cara kerja</span>
+      <h2>Satu otak, dua kanal, bertindak sendiri, tetap diawasi manusia</h2>
       <div class="flow">
-        <div class="card"><span class="n">01</span><h3>Input admin</h3><p>Pesan pelanggan, tracker, brief konten, atau CSV angka mingguan.</p></div>
-        <div class="card"><span class="n">02</span><h3>Konteks bisnis</h3><p>Fakta Yuk Main Bola, gaya bahasa "Kak", dan aturan larangan ikut dikirim ke Claude.</p></div>
-        <div class="card"><span class="n">03</span><h3>Claude Opus 5.5</h3><p>Membaca, memilah, dan menulis jawaban dalam format JSON yang dikunci oleh skema.</p></div>
-        <div class="card"><span class="n">04</span><h3>Admin memeriksa</h3><p>Draf bisa disalin, diubah, atau disetujui satu per satu. Tidak ada yang terkirim otomatis.</p></div>
-        <div class="card"><span class="n">05</span><h3>Dikirim &amp; dicatat</h3><p>Pesan yang disetujui dikirim lewat WhatsApp/Instagram dan dicatat di tracker.</p></div>
+        <div class="card"><span class="n">01 · PESAN MASUK</span><h3>Telegram atau web</h3><p>Pelanggan menulis bebas. Kedua kanal masuk ke agen dan database yang sama.</p></div>
+        <div class="card"><span class="n">02 · BERPIKIR</span><h3>Claude Opus 5.5</h3><p>Membaca pesan, jadwal, dan riwayat pelanggan, lalu memutuskan tindakan.</p></div>
+        <div class="card"><span class="n">03 · BERTINDAK</span><h3>9 tools database</h3><p>Cek jadwal, booking, batal, catat minat, tiket keluhan, minta persetujuan, serahkan ke admin.</p></div>
+        <div class="card"><span class="n">04 · OTOMATIS</span><h3>Tiap pagi 09.00 WIB</h3><p>Pengingat H-1, follow-up calon pelanggan, dan laporan harian ke Telegram pemilik.</p></div>
       </div>
       <div class="grid2">
-        <div class="card box"><h3><i class="fa-solid fa-shield-halved" style="color:var(--accent)"></i> Aturan yang saya tanamkan</h3><ul>
-          <li>Semua pesan adalah <b>draf</b> untuk disetujui admin.</li>
-          <li>Claude <b>tidak boleh menjanjikan</b> refund, diskon, atau kompensasi; kasus seperti itu ditandai eskalasi.</li>
-          <li>Tidak boleh mengarang fakta di luar informasi bisnis yang diberikan.</li>
-          <li>Data pribadi (nomor, rekening) tidak disalin ke draf.</li>
+        <div class="card box"><h3><i class="fa-solid fa-shield-halved" style="color:var(--accent)"></i> Batasan yang saya rancang</h3><ul>
+          <li>Refund, diskon, dan kompensasi <b>tidak pernah dijanjikan AI</b>: masuk antrean persetujuan pemilik.</li>
+          <li>Setiap tool terkunci pada pelanggan yang sedang chat, jadi tidak bisa mengubah booking orang lain.</li>
+          <li>Batas 40 pesan per orang per hari dan batas biaya harian, agar demo publik aman.</li>
+          <li>Pelanggan bisa membalas STOP untuk berhenti menerima follow-up.</li>
         </ul></div>
         <div class="card box"><h3><i class="fa-solid fa-code" style="color:var(--accent)"></i> Teknologi</h3><ul>
-          <li><b>Claude API</b> (Anthropic), model Claude Opus 5.5, dengan <i>structured outputs</i>: setiap jawaban harus cocok dengan skema JSON.</li>
-          <li><b>Fallback otomatis</b>: jika permintaan ditolak karena alasan keamanan, API mencoba model cadangan.</li>
-          <li><b>Vercel Function</b> sebagai server: API key tidak pernah sampai ke browser.</li>
-          <li>Mode live dikunci <b>passcode</b>, dibatasi ukuran input dan 8 permintaan per jam.</li>
+          <li><b>Claude API</b> dengan tool use (Tool Runner) dan fallback otomatis saat permintaan ditolak.</li>
+          <li><b>Vercel Functions</b> untuk webhook Telegram, web chat, dashboard, dan job harian.</li>
+          <li><b>Neon Postgres</b>: kontak, pesan, booking, tiket, persetujuan, dan biaya harian.</li>
+          <li><b>Telegram Bot API</b>; pemilik menyetujui lewat perintah /setuju dan /tolak.</li>
         </ul></div>
       </div>
     </section>
 
-    <!-- IMPACT -->
-    <section id="dampak">
-      <span class="eyebrow">03 / Dampak</span>
-      <h2>Waktu kerja admin per tugas</h2>
-      <p class="lead">Kolom "manual" adalah perkiraan saya untuk mengerjakan contoh yang sama tanpa bantuan AI. Kolom AdminPilot adalah waktu dan biaya asli dari rekaman Claude.</p>
-      <div class="card" style="margin-top:18px;overflow:hidden"><div class="tbl-wrap" style="margin:0;border:0;border-radius:0"><table class="compare">
-        <thead><tr><th>Tugas</th><th>Manual (perkiraan)</th><th>AdminPilot (rekaman)</th><th>Biaya Claude</th></tr></thead>
-        <tbody id="impact"></tbody>
-      </table></div></div>
-      <p class="hint" style="margin-top:10px">Waktu AdminPilot belum termasuk waktu saya memeriksa draf (sekitar 1-3 menit per tugas). Biaya dihitung dari jumlah token dengan tarif Claude Opus 5.5 dan kurs perkiraan Rp16.000/USD.</p>
+    <section id="pemilik">
+      <span class="eyebrow">Panel pemilik</span>
+      <h2>Yang dilihat dan diputuskan pemilik</h2>
+      <p class="lead">Persetujuan refund, tiket keluhan, dan percakapan lengkap hanya terbuka dengan passcode. Saat wawancara saya bisa mendemokan langsung: Anda minta refund di chat, saya setujui di sini, lalu balasannya muncul di chat Anda.</p>
+      <div class="card" style="margin-top:16px">
+        <div class="panel-h"><h3><i class="fa-solid fa-user-shield" style="color:var(--accent)"></i> Masuk sebagai pemilik</h3></div>
+        <div class="panel-b">
+          <form class="row" id="owner-f"><input type="password" id="owner-pass" placeholder="Passcode pemilik" autocomplete="off" style="flex:1;min-width:180px;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px"><button type="submit" class="btn btn-ghost">Buka panel</button></form>
+          <div id="owner-body" style="margin-top:12px"></div>
+        </div>
+      </div>
     </section>
 
-    <footer>Fajar Sidiq Cahyanto · AdminPilot · Nama pelanggan dan angka di contoh adalah data simulasi; hasilnya ditulis oleh Claude.</footer>
+    <footer>Fajar Sidiq Cahyanto · AdminPilot Live · Yuk Main Bola adalah bisnis demo untuk portofolio; slot dan pembayaran disimulasikan.</footer>
   </main>
-
-  <div class="modal-bg" id="pc-bg" role="dialog" aria-modal="true" aria-labelledby="pc-title">
-    <div class="card modal">
-      <h3 id="pc-title">Mode live</h3>
-      <p class="muted" style="font-size:0.86rem;margin:6px 0 14px">Mode live memanggil Claude saat ini juga dan memakai kuota API saya. Masukkan passcode yang saya berikan.</p>
-      <div class="field"><label for="pc-in">Passcode</label><input type="password" id="pc-in" autocomplete="off"></div>
-      <div class="run-row"><button type="button" class="btn btn-primary" id="pc-ok">Jalankan</button><button type="button" class="btn btn-ghost" id="pc-cancel">Batal</button></div>
-    </div>
-  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
-      var TASKS = [
-        { id: 'inbox', label: 'Inbox pelanggan', icon: 'fa-inbox', manual: 25 },
-        { id: 'followup', label: 'Rencana follow-up', icon: 'fa-list-check', manual: 30 },
-        { id: 'content', label: 'Kalender konten', icon: 'fa-calendar-week', manual: 60 },
-        { id: 'report', label: 'Laporan mingguan', icon: 'fa-chart-column', manual: 45 }
-      ];
-      var SAMPLES = null, RECORDED = {}, LIVE = {}, current = 'inbox', view = {}, approved = {};
       var $ = function (id) { return document.getElementById(id); };
       function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-      function rp(n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); }
-      var toast = $('toast'), tt;
-      function say(m) { toast.textContent = m; toast.classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove('show'); }, 1900); }
-      function copy(t) {
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { say('Disalin'); }, fb); else fb();
-        function fb() { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); say('Disalin'); } catch (e) { say('Gagal menyalin'); } a.remove(); }
+      var tt; function say(m) { var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('show'); }, 2200); }
+      function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+      function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); })); }
+      function ago(t) { var s = Math.max(1, Math.round((Date.now() - new Date(t).getTime()) / 1000)); return s < 60 ? s + ' dtk lalu' : s < 3600 ? Math.round(s / 60) + ' mnt lalu' : s < 86400 ? Math.round(s / 3600) + ' jam lalu' : Math.round(s / 86400) + ' hari lalu'; }
+
+      // ---------- web chat ----------
+      var session = store('ap-session') || uuid(); store('ap-session', session);
+      var shown = 0, busy = false, body = $('chat-b');
+      var WELCOME = 'Halo Kak! 👋 Saya AdminPilot, admin AI Yuk Main Bola. Saya bisa cek jadwal & sisa slot, bantu booking atau batal, menjawab pertanyaan, dan meneruskan keluhan ke admin. Mau main kapan, Kak?';
+      var SCEN = ['Sabtu ini masih ada slot buat 2 orang?', 'Saya pemula, boleh datang sendiri?', 'Booking Minggu sore 1 orang atas nama Rina', 'Booking saya batalkan ya, uangnya bisa dikembalikan?', 'Lapangannya kemarin licin banget, temen saya kepleset', 'Saya mau ngobrol sama admin manusia'];
+      $('chips').innerHTML = SCEN.map(function (s) { return '<button type="button" class="chip">' + esc(s) + '</button>'; }).join('');
+      var ACT = { booking: 'Booking dibuat', batal: 'Booking dibatalkan', lead: 'Minat dicatat', tiket: 'Tiket keluhan dibuat', persetujuan: 'Menunggu persetujuan pemilik', handoff: 'Diteruskan ke admin' };
+
+      function bubble(role, text) {
+        var who = role === 'user' ? 'Anda' : role === 'admin' ? 'Admin (manusia)' : 'AdminPilot';
+        var d = document.createElement('div'); d.className = 'msg ' + role;
+        d.innerHTML = '<span class="who">' + who + '</span>' + esc(text);
+        body.appendChild(d); body.scrollTop = body.scrollHeight;
       }
-
-      // ---------- input editors: sample <-> friendly text ----------
-      var ED = {
-        inbox: {
-          title: 'Pesan pelanggan masuk',
-          toText: function (s) { return s.pesan.map(function (m) { return m.dari + ' · ' + m.kanal + ' · ' + m.waktu + '\n' + m.teks; }).join('\n\n'); },
-          render: function (s) {
-            return '<div class="field"><label for="f-inbox">Satu pesan per blok: baris pertama "Nama · Kanal · Jam", lalu isi pesan. Pisahkan dengan baris kosong.</label><textarea id="f-inbox" style="min-height:330px">' + esc(this.toText(s)) + '</textarea></div>';
-          },
-          read: function () {
-            var blocks = $('f-inbox').value.split(/\n\s*\n/).map(function (b) { return b.trim(); }).filter(Boolean);
-            return { tanggal: SAMPLES.inbox.tanggal, pesan: blocks.map(function (b, i) {
-              var lines = b.split('\n'), head = lines.shift().split('·').map(function (x) { return x.trim(); });
-              return { id: 'M' + (i + 1), dari: head[0] || 'Pelanggan', kanal: head[1] || 'WhatsApp', waktu: head[2] || '-', teks: lines.join('\n').trim() || head.join(' ') };
-            }) };
-          }
-        },
-        followup: {
-          title: 'Tracker pelanggan',
-          cols: ['nama', 'tahap', 'kanal', 'kontak_terakhir', 'followup', 'sesi', 'catatan'],
-          render: function (s) {
-            var t = this.cols.join(';') + '\n' + s.pelanggan.map(function (c) { return [c.nama, c.tahap, c.kanal, c.kontak_terakhir, c.followup, c.sesi, c.catatan].join(';'); }).join('\n');
-            return '<div class="field"><label for="f-date">Tanggal hari ini</label><input id="f-date" value="' + esc(s.tanggal) + '"></div>' +
-              '<div class="field"><label for="f-fu">Tracker (dipisah titik koma, satu pelanggan per baris)</label><textarea id="f-fu" class="code" style="min-height:280px">' + esc(t) + '</textarea><div class="hint">Format sama dengan file tracker yang bisa diekspor dari Excel/Sheets.</div></div>';
-          },
-          read: function () {
-            var cols = this.cols, rows = $('f-fu').value.trim().split('\n').slice(1).filter(Boolean);
-            return { tanggal: $('f-date').value, pelanggan: rows.map(function (r) { var v = r.split(';'), o = {}; cols.forEach(function (c, i) { o[c] = (v[i] || '').trim(); }); o.followup = Number(o.followup) || 0; return o; }) };
-          }
-        },
-        content: {
-          title: 'Brief konten mingguan',
-          render: function (s) {
-            return ['minggu', 'tujuan', 'audiens', 'promo'].map(function (k) {
-              var lbl = { minggu: 'Minggu', tujuan: 'Tujuan', audiens: 'Audiens', promo: 'Promo / info minggu ini' }[k];
-              return k === 'minggu' ? '<div class="field"><label for="f-' + k + '">' + lbl + '</label><input id="f-' + k + '" value="' + esc(s[k]) + '"></div>'
-                : '<div class="field"><label for="f-' + k + '">' + lbl + '</label><textarea id="f-' + k + '" style="min-height:76px">' + esc(s[k]) + '</textarea></div>';
-            }).join('') + '<div class="field"><label for="f-kanal">Kanal (pisahkan dengan koma)</label><input id="f-kanal" value="' + esc(s.kanal.join(', ')) + '"></div>';
-          },
-          read: function () {
-            return { minggu: $('f-minggu').value, tujuan: $('f-tujuan').value, audiens: $('f-audiens').value, promo: $('f-promo').value, kanal: $('f-kanal').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean), jumlah_post: 6 };
-          }
-        },
-        report: {
-          title: 'Data mingguan (CSV)',
-          render: function (s) {
-            return '<div class="field"><label for="f-csv">CSV angka 6 minggu terakhir (baris terakhir = minggu ini)</label><textarea id="f-csv" class="code" style="min-height:200px">' + esc(s.csv) + '</textarea></div>' +
-              '<div class="field"><label for="f-ctx">Konteks tambahan</label><textarea id="f-ctx" style="min-height:76px">' + esc(s.konteks) + '</textarea></div>';
-          },
-          read: function () { return { csv: $('f-csv').value, konteks: $('f-ctx').value }; }
-        }
-      };
-
-      // ---------- result renderers ----------
-      var CAT = { pertanyaan_info: ['Pertanyaan', '#38bdf8'], booking: ['Booking', '#4ade80'], keluhan: ['Keluhan', '#fb7185'], pembatalan: ['Pembatalan', '#fbbf24'], kerja_sama: ['Kerja sama', '#a78bfa'], spam: ['Spam', '#78716c'], lainnya: ['Lainnya', '#a8a29e'] };
-      var URG = { tinggi: '#fb7185', sedang: '#fbbf24', rendah: '#a8a29e' };
-      function pill(text, color) { return '<span class="pill" style="background:' + color + '22;color:' + color + '">' + esc(text) + '</span>'; }
-      function actions(key, text) {
-        var ok = approved[key];
-        return '<div class="acts"><button type="button" class="btn btn-ghost btn-sm" data-copy="' + esc(text) + '"><i class="fa-regular fa-copy"></i> Salin</button>' +
-          '<button type="button" class="btn ' + (ok ? 'btn-primary' : 'btn-ghost') + ' btn-sm" data-approve="' + key + '"><i class="fa-solid ' + (ok ? 'fa-check-double' : 'fa-check') + '"></i> ' + (ok ? 'Disetujui' : 'Setujui') + '</button></div>';
+      function actionsChip(list) {
+        if (!list || !list.length) return;
+        var d = document.createElement('div'); d.className = 'acts';
+        d.innerHTML = list.map(function (a) { return '<span class="act"><i class="fa-solid fa-check"></i> ' + esc(ACT[a.kind] || a.kind) + '</span>'; }).join('');
+        body.appendChild(d); body.scrollTop = body.scrollHeight;
       }
-      var RENDER = {
-        inbox: function (r) {
-          return '<div class="summary">' + esc(r.ringkasan_inbox) + '</div>' + r.items.map(function (it) {
-            var c = CAT[it.kategori] || CAT.lainnya, key = 'inbox-' + it.id;
-            return '<div class="r-item' + (approved[key] ? ' approved' : '') + '"><div class="r-head"><span class="r-title">' + esc(it.id) + '</span>' + pill(c[0], c[1]) + pill('urgensi ' + it.urgensi, URG[it.urgensi]) + pill(it.sentimen, it.sentimen === 'negatif' ? '#fb7185' : it.sentimen === 'positif' ? '#4ade80' : '#a8a29e') + '</div>' +
-              '<div class="r-text">' + esc(it.ringkasan) + '</div>' +
-              (it.info_penting.length ? '<div class="chips">' + it.info_penting.map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
-              (it.perlu_eskalasi ? '<div class="warn"><i class="fa-solid fa-triangle-exclamation"></i><span><b>Perlu eskalasi:</b> ' + esc(it.alasan_eskalasi) + '</span></div>' : '') +
-              (it.draf_balasan ? '<div class="draft">' + esc(it.draf_balasan) + '</div>' + actions(key, it.draf_balasan) : '') +
-              '<div class="next"><i class="fa-solid fa-arrow-right"></i> ' + esc(it.tindak_lanjut) + '</div></div>';
-          }).join('');
-        },
-        followup: function (r) {
-          return '<div class="summary">' + esc(r.catatan) + '</div>' + r.prioritas.map(function (p, i) {
-            var key = 'fu-' + i;
-            return '<div class="r-item' + (approved[key] ? ' approved' : '') + '"><div class="r-head"><span class="r-title">' + (i + 1) + '. ' + esc(p.nama) + '</span>' + pill(p.jenis, '#e08a62') + pill(p.kanal, '#38bdf8') + pill('kirim ' + p.waktu_kirim, '#a8a29e') + '</div>' +
-              '<div class="r-text">' + esc(p.alasan) + '</div><div class="draft">' + esc(p.pesan) + '</div>' + actions(key, p.pesan) + '</div>';
-          }).join('') + (r.dilewati.length ? '<div class="sub-h">Sengaja tidak dihubungi hari ini</div><ul class="bul">' + r.dilewati.map(function (d) { return '<li><b>' + esc(d.nama) + '</b>: ' + esc(d.alasan) + '</li>'; }).join('') + '</ul>' : '');
-        },
-        content: function (r) {
-          return '<div class="summary"><b>Tema minggu ini:</b> ' + esc(r.tema_minggu) + '</div><div class="week">' + r.posts.map(function (p, i) {
-            var full = p.caption + '\n\n' + p.hashtag.map(function (h) { return h.charAt(0) === '#' ? h : '#' + h; }).join(' ');
-            return '<div class="r-item" style="margin:0"><div class="r-head"><span class="r-title">' + esc(p.hari) + '</span>' + pill(p.kanal, '#38bdf8') + pill(p.format, '#a78bfa') + '</div>' +
-              '<div class="r-text"><b>' + esc(p.judul) + '</b></div><div class="draft">' + esc(full) + '</div>' +
-              '<div class="next"><i class="fa-solid fa-bullhorn"></i> ' + esc(p.cta) + '</div><div class="next"><i class="fa-regular fa-image"></i> ' + esc(p.ide_visual) + '</div>' +
-              '<div class="acts"><button type="button" class="btn btn-ghost btn-sm" data-copy="' + esc(full) + '"><i class="fa-regular fa-copy"></i> Salin caption</button></div></div>';
-          }).join('') + '</div><div class="sub-h">Yang perlu disiapkan admin</div><div class="r-text">' + esc(r.catatan_admin) + '</div>';
-        },
-        report: function (r) {
-          var ST = { naik_baik: ['membaik', '#4ade80'], turun_buruk: ['memburuk', '#fb7185'], stabil: ['stabil', '#a8a29e'], perlu_perhatian: ['perhatian', '#fbbf24'] };
-          var text = r.judul + '\n\n' + r.ringkasan_eksekutif + '\n\nInsight:\n' + r.insight.map(function (x) { return '- ' + x; }).join('\n') + '\n\nRekomendasi:\n' + r.rekomendasi.map(function (x) { return '- ' + x.aksi + ' (' + x.pic + ', ' + x.target + ')'; }).join('\n');
-          return '<h3 style="margin-bottom:8px">' + esc(r.judul) + '</h3><div class="summary">' + esc(r.ringkasan_eksekutif) + '</div>' +
-            '<div class="tbl-wrap"><table><thead><tr><th>Metrik</th><th>Minggu ini</th><th>Perubahan</th><th>Status</th><th>Catatan</th></tr></thead><tbody>' +
-            r.metrik.map(function (m) { var s = ST[m.status] || ST.stabil; return '<tr><td>' + esc(m.nama) + '</td><td class="mono">' + esc(m.minggu_ini) + '</td><td class="mono">' + esc(m.perubahan) + '</td><td>' + pill(s[0], s[1]) + '</td><td>' + esc(m.catatan) + '</td></tr>'; }).join('') +
-            '</tbody></table></div><div class="sub-h">Insight</div><ul class="bul">' + r.insight.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
-            '<div class="sub-h">Rekomendasi</div><div class="tbl-wrap"><table><thead><tr><th>Aksi</th><th>PIC</th><th>Target</th></tr></thead><tbody>' +
-            r.rekomendasi.map(function (x) { return '<tr><td>' + esc(x.aksi) + '</td><td>' + esc(x.pic) + '</td><td>' + esc(x.target) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
-            '<div class="sub-h">Pertanyaan untuk rapat</div><ul class="bul">' + r.pertanyaan_rapat.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
-            '<div class="acts"><button type="button" class="btn btn-ghost btn-sm" data-copy="' + esc(text) + '"><i class="fa-regular fa-copy"></i> Salin laporan</button></div>';
-        }
-      };
-
-      // ---------- UI ----------
-      $('tabs').innerHTML = TASKS.map(function (t) { return '<button type="button" class="tab" role="tab" data-tab="' + t.id + '"><i class="fa-solid ' + t.icon + '"></i>' + t.label + '</button>'; }).join('');
-
-      function renderInput() {
-        var ed = ED[current];
-        $('in-title').textContent = ed.title;
-        $('in-body').innerHTML = ed.render(SAMPLES[current]) + '<p class="hint">Mengubah input hanya berpengaruh di mode live. Hasil rekaman dibuat dari contoh awal.</p>';
+      function renderHistory(msgs) {
+        body.innerHTML = ''; bubble('assistant', WELCOME);
+        msgs.forEach(function (m) { bubble(m.role, m.text); });
+        shown = msgs.length;
       }
-      function renderOutput() {
-        var mode = view[current] || 'rec';
-        var data = mode === 'live' ? LIVE[current] : RECORDED[current];
-        var body = $('out-body'), meta = $('out-meta');
-        $('out-title').textContent = TASKS.filter(function (t) { return t.id === current; })[0].label;
-        if (mode === 'loading') { meta.innerHTML = ''; body.innerHTML = '<div class="loading"><span class="spin"></span> Claude sedang mengerjakan...</div>'; return; }
-        if (mode === 'error') { meta.innerHTML = ''; body.innerHTML = '<div class="err">' + esc(LIVE[current + '_err']) + '</div>'; return; }
-        if (!data) {
-          meta.innerHTML = '';
-          body.innerHTML = '<div class="empty"><i class="fa-solid fa-film"></i>Rekaman untuk tugas ini belum dibuat.<br><span class="dim" style="font-size:0.8rem">Jalankan mode live untuk melihat hasil dari Claude.</span></div>';
-          return;
-        }
-        var when = data.recorded_at ? new Date(data.recorded_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-        meta.innerHTML = '<span class="src' + (mode === 'live' ? ' live' : '') + '"><i class="fa-solid ' + (mode === 'live' ? 'fa-bolt' : 'fa-circle-check') + '"></i> ' + (mode === 'live' ? 'Live dari Claude' : 'Rekaman asli Claude' + (when ? ', ' + when : '')) + '</span>' +
-          '<span>' + esc(data.model) + '</span><span>' + (data.ms / 1000).toFixed(1) + ' dtk</span><span>' + data.cost.input_tokens + '+' + data.cost.output_tokens + ' token</span><span>~' + rp(data.cost.idr) + '</span>';
-        try { body.innerHTML = RENDER[current](data.result); } catch (e) { body.innerHTML = '<div class="err">Hasil tidak bisa ditampilkan.</div>'; }
+      function loadHistory() {
+        return fetch('/api/chat?session=' + session).then(function (r) { return r.json(); }).then(function (j) {
+          if (!j.ok) return;
+          if (j.messages.length !== shown) renderHistory(j.messages);
+        }).catch(function () {});
       }
-      function select(id) {
-        current = id;
-        document.querySelectorAll('.tab').forEach(function (b) { var on = b.dataset.tab === id; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
-        renderInput(); renderOutput();
-      }
-
-      function renderStats() {
-        var rec = TASKS.map(function (t) { return RECORDED[t.id]; }).filter(Boolean);
-        var avgS = rec.length ? rec.reduce(function (a, r) { return a + r.ms; }, 0) / rec.length / 1000 : 0;
-        var avgRp = rec.length ? rec.reduce(function (a, r) { return a + r.cost.idr; }, 0) / rec.length : 0;
-        var manual = TASKS.reduce(function (a, t) { return a + t.manual; }, 0);
-        var items = [
-          { k: 'Pekerjaan admin', v: '4', h: 'inbox, follow-up, konten, laporan' },
-          { k: 'Rata-rata waktu Claude', v: rec.length ? avgS.toFixed(0) + ' dtk' : '–', h: rec.length ? 'per tugas, dari rekaman' : 'menunggu rekaman' },
-          { k: 'Rata-rata biaya', v: rec.length ? rp(Math.round(avgRp)) : '–', h: 'per tugas, Claude Opus 5.5' },
-          { k: 'Pekerjaan manual', v: '±' + manual + ' mnt', h: 'perkiraan untuk 4 tugas yang sama' }
-        ];
-        $('stats').innerHTML = items.map(function (x) { return '<div class="card stat"><div class="k">' + x.k + '</div><div class="v">' + x.v + '</div><div class="h">' + x.h + '</div></div>'; }).join('');
-        $('impact').innerHTML = TASKS.map(function (t) {
-          var r = RECORDED[t.id];
-          return '<tr><td><b>' + t.label + '</b></td><td>±' + t.manual + ' menit</td><td>' + (r ? (r.ms / 1000).toFixed(0) + ' detik + periksa' : '<span class="dim">menunggu rekaman</span>') + '</td><td class="mono">' + (r ? '~' + rp(r.cost.idr) : '–') + '</td></tr>';
-        }).join('');
-      }
-
-      // ---------- live mode ----------
-      function getPass() { try { return sessionStorage.getItem('adminpilot-pass') || ''; } catch (e) { return ''; } }
-      function setPass(p) { try { sessionStorage.setItem('adminpilot-pass', p); } catch (e) { } }
-      var pcBg = $('pc-bg'), lastFocus = null;
-      function askPass() { lastFocus = document.activeElement; pcBg.classList.add('open'); $('pc-in').value = ''; $('pc-in').focus(); }
-      function closePass() { pcBg.classList.remove('open'); if (lastFocus) lastFocus.focus(); }
-      $('pc-cancel').addEventListener('click', closePass);
-      pcBg.addEventListener('click', function (e) { if (e.target === pcBg) closePass(); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pcBg.classList.contains('open')) closePass(); });
-      $('pc-ok').addEventListener('click', function () { setPass($('pc-in').value); closePass(); runLive(); });
-      $('pc-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('pc-ok').click(); });
-
-      var isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-      function runLive() {
-        var task = current, input;
-        try { input = ED[task].read(); } catch (e) { say('Format input tidak valid'); return; }
-        view[task] = 'loading'; renderOutput(); $('run-live').disabled = true;
-        fetch('/api/adminpilot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ task: task, input: input, passcode: getPass() }) })
-          .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'Server tidak merespons dengan benar.' }; }).then(function (j) { return { status: r.status, j: j }; }); })
-          .then(function (x) {
-            if (x.j.ok) { LIVE[task] = x.j; view[task] = 'live'; }
-            else { LIVE[task + '_err'] = x.j.error || 'Gagal.'; view[task] = 'error'; if (x.status === 401) setPass(''); }
+      function send(text) {
+        text = (text || '').trim(); if (!text || busy) return;
+        busy = true; $('send').disabled = true; $('chat-in').value = '';
+        bubble('user', text);
+        var ty = document.createElement('div'); ty.className = 'typing'; ty.innerHTML = '<i></i><i></i><i></i>'; body.appendChild(ty); body.scrollTop = body.scrollHeight;
+        fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session: session, text: text }) })
+          .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'Server tidak merespons.' }; }); })
+          .then(function (j) {
+            ty.remove();
+            if (j.ok) { bubble('assistant', j.reply); actionsChip(j.actions); shown += 2; refresh(); }
+            else { var d = document.createElement('div'); d.className = 'msg admin'; d.innerHTML = '<span class="who">Sistem</span>' + esc(j.error || 'Gagal.'); body.appendChild(d); }
           })
-          .catch(function () { LIVE[task + '_err'] = 'Tidak bisa menghubungi server.'; view[task] = 'error'; })
-          .then(function () { $('run-live').disabled = false; if (current === task) renderOutput(); });
+          .catch(function () { ty.remove(); say('Tidak bisa menghubungi server'); })
+          .then(function () { busy = false; $('send').disabled = false; $('chat-in').focus(); });
       }
-      $('run-live').addEventListener('click', function () { if (isLocal || getPass()) runLive(); else askPass(); });
-      $('show-rec').addEventListener('click', function () { view[current] = 'rec'; renderOutput(); });
-      $('reset').addEventListener('click', function () { renderInput(); say('Input dikembalikan ke contoh awal'); });
-      $('tabs').addEventListener('click', function (e) { var b = e.target.closest('.tab'); if (b) select(b.dataset.tab); });
-      $('out-body').addEventListener('click', function (e) {
-        var c = e.target.closest('[data-copy]'); if (c) { copy(c.dataset.copy); return; }
-        var a = e.target.closest('[data-approve]'); if (a) { var k = a.dataset.approve; approved[k] = !approved[k]; renderOutput(); say(approved[k] ? 'Draf disetujui, siap dikirim' : 'Persetujuan dibatalkan'); }
-      });
+      $('chat-f').addEventListener('submit', function (e) { e.preventDefault(); send($('chat-in').value); });
+      $('chat-in').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(this.value); } });
+      $('chips').addEventListener('click', function (e) { var c = e.target.closest('.chip'); if (c) send(c.textContent); });
+      $('new-chat').addEventListener('click', function () { session = uuid(); store('ap-session', session); shown = 0; renderHistory([]); say('Percakapan baru dimulai'); });
+      renderHistory([]); loadHistory();
+      setInterval(function () { if (!busy && !document.hidden) loadHistory(); }, 10000);
 
-      Promise.all([
-        fetch('assets/data/adminpilot-samples.json').then(function (r) { return r.json(); }),
-        fetch('assets/data/adminpilot-recorded.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
-      ]).then(function (res) {
-        SAMPLES = res[0]; RECORDED = res[1] || {};
-        renderStats(); select('inbox');
-      }).catch(function () { $('in-body').innerHTML = '<div class="err">Data contoh gagal dimuat.</div>'; });
+      // ---------- live dashboard ----------
+      var EV = { booking: ['fa-calendar-check', '#4ade80'], batal: ['fa-calendar-xmark', '#fbbf24'], lead: ['fa-user-plus', '#38bdf8'], tiket: ['fa-ticket', '#fb7185'], persetujuan: ['fa-scale-balanced', '#e08a62'], handoff: ['fa-headset', '#a78bfa'], followup: ['fa-paper-plane', '#2aabee'], pengingat: ['fa-bell', '#fbbf24'], laporan: ['fa-chart-column', '#a8a29e'] };
+      var ownerPass = '';
+      function stat(k, v, h) { return '<div class="card stat"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="h">' + h + '</div></div>'; }
+      function refresh() {
+        return fetch('/api/dashboard', { headers: ownerPass ? { 'x-passcode': ownerPass } : {} }).then(function (r) { return r.json(); }).then(function (d) {
+          if (!d.ok) { $('feed').innerHTML = '<div class="empty">' + esc(d.error || 'Belum tersambung ke database.') + '</div>'; return; }
+          if (d.bot) { var b = $('tg-btn'); b.href = 'https://t.me/' + encodeURIComponent(d.bot); b.style.display = ''; }
+          var s = d.stats;
+          $('stats').innerHTML = stat('Pelanggan', s.kontak, s.aktif_24j + ' aktif 24 jam') + stat('Booking aktif', s.booking, 'dibuat oleh AI') + stat('Tiket & persetujuan', s.tiket_terbuka + ' · ' + s.persetujuan, 'terbuka · menunggu') + stat('Respons AI', s.respons_ms ? (s.respons_ms / 1000).toFixed(1) + ' dtk' : '–', 'rata-rata 50 balasan') +
+            stat('Pesan masuk', s.pesan_total, 'Telegram + web') + stat('Kerja otomatis', s.otomatis, 'follow-up & pengingat') + stat('Biaya hari ini', 'Rp' + d.cost_today.idr.toLocaleString('id-ID'), d.cost_today.requests + ' panggilan Claude') + stat('Batas harian', '$' + d.cost_today.budget_usd, 'pengaman demo publik');
+          $('feed').innerHTML = d.events.length ? d.events.map(function (e) {
+            var ic = EV[e.kind] || ['fa-circle', '#a8a29e'];
+            return '<div class="ev"><div class="ev-ic" style="background:' + ic[1] + '22;color:' + ic[1] + '"><i class="fa-solid ' + ic[0] + '"></i></div><div style="min-width:0"><div>' + esc(e.detail) + '</div><div class="t">' + esc(e.who || 'Sistem') + (e.channel ? ' · ' + (e.channel === 'telegram' ? 'Telegram' : 'Web') : '') + ' · ' + ago(e.at) + '</div></div></div>';
+          }).join('') : '<div class="empty">Belum ada aktivitas. Kirim pesan pertama di chat!</div>';
+          $('slots').innerHTML = d.schedule.slice(0, 8).map(function (x) {
+            var pct = Math.round(x.terisi / x.kapasitas * 100), col = x.sisa === 0 ? '#fb7185' : x.sisa <= 3 ? '#fbbf24' : '#4ade80';
+            return '<div class="slot"><div><b>' + esc(x.label) + '</b><div class="dim" style="font-size:.72rem">' + esc(x.tanggal) + ' · ' + esc(x.time) + '</div></div><div class="bar"><i style="width:' + pct + '%;background:' + col + '"></i></div><div class="mono" style="font-size:.78rem">' + (x.sisa === 0 ? 'penuh' : 'sisa ' + x.sisa) + '</div></div>';
+          }).join('') + '<p class="note">Terisi termasuk member rutin (simulasi); booking dari chat langsung mengurangi sisa slot.</p>';
+          $('updated').textContent = 'diperbarui ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          if (d.owner) renderOwner(d);
+        }).catch(function () { $('feed').innerHTML = '<div class="empty">Dashboard belum tersambung.</div>'; });
+      }
+      refresh(); setInterval(function () { if (!document.hidden) refresh(); }, 8000);
+
+      // ---------- owner panel ----------
+      function renderOwner(d) {
+        var html = '<h3 style="margin:4px 0 8px">Menunggu persetujuan (' + d.approvals.length + ')</h3>' + (d.approvals.length ? d.approvals.map(function (a) {
+          return '<div class="owner-item"><b>#' + a.id + ' · ' + esc(a.kind) + '</b> dari ' + esc(a.name || 'Pelanggan') + ' (' + esc(a.channel) + ')<div class="muted">' + esc(a.detail) + '</div><input placeholder="Catatan untuk pelanggan (opsional)" data-note="' + a.id + '"><div class="row" style="margin-top:8px"><button class="btn btn-primary btn-sm" data-act="approve" data-id="' + a.id + '">Setujui</button><button class="btn btn-ghost btn-sm" data-act="reject" data-id="' + a.id + '">Tolak</button></div></div>';
+        }).join('') : '<div class="empty">Tidak ada.</div>') +
+          '<h3 style="margin:14px 0 8px">Tiket terbuka (' + d.tickets.length + ')</h3>' + (d.tickets.length ? d.tickets.map(function (t) {
+            return '<div class="owner-item"><b>#' + t.id + ' · ' + esc(t.category) + ' · ' + esc(t.priority) + '</b> dari ' + esc(t.name || 'Pelanggan') + '<div class="muted">' + esc(t.summary) + '</div><div class="row" style="margin-top:8px"><button class="btn btn-ghost btn-sm" data-act="resolve" data-id="' + t.id + '">Tandai selesai</button></div></div>';
+          }).join('') : '<div class="empty">Tidak ada.</div>') +
+          '<h3 style="margin:14px 0 8px">Percakapan terbaru</h3>' + d.conversations.map(function (c) {
+            return '<div class="owner-item"><b>#' + c.id + ' ' + esc(c.name || 'Pelanggan') + '</b> · ' + esc(c.channel) + ' · ' + esc(c.status) + (c.handoff ? ' · <span style="color:var(--violet)">minta admin</span>' : '') + '<div style="margin-top:6px">' + c.messages.map(function (m) { return '<div class="conv-msg"><b>' + (m.role === 'user' ? 'Pelanggan' : m.role === 'admin' ? 'Admin' : 'AI') + ':</b> ' + esc(m.text.slice(0, 280)) + '</div>'; }).join('') + '</div><textarea rows="2" placeholder="Balas sebagai admin manusia..." data-reply="' + c.id + '"></textarea><div class="row" style="margin-top:6px"><button class="btn btn-ghost btn-sm" data-act="reply" data-id="' + c.id + '">Kirim balasan</button></div></div>';
+          }).join('');
+        var ob = $('owner-body'), focused = document.activeElement && ob.contains(document.activeElement);
+        if (!focused) ob.innerHTML = html;
+      }
+      $('owner-f').addEventListener('submit', function (e) {
+        e.preventDefault(); ownerPass = $('owner-pass').value;
+        fetch('/api/dashboard', { headers: { 'x-passcode': ownerPass } }).then(function (r) { return r.json(); }).then(function (d) {
+          if (d.owner) { say('Panel pemilik terbuka'); renderOwner(d); } else { ownerPass = ''; say('Passcode salah'); }
+        });
+      });
+      $('owner-body').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-act]'); if (!b) return;
+        var act = b.dataset.act, id = Number(b.dataset.id), payload = { passcode: ownerPass, action: act };
+        if (act === 'approve' || act === 'reject') { payload.id = id; var n = document.querySelector('[data-note="' + id + '"]'); payload.note = n ? n.value : ''; }
+        if (act === 'resolve') payload.id = id;
+        if (act === 'reply') { payload.contactId = id; var t = document.querySelector('[data-reply="' + id + '"]'); payload.text = t ? t.value : ''; }
+        b.disabled = true;
+        fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).then(function (r) { return r.json(); }).then(function (j) {
+          say(j.ok ? 'Berhasil, pelanggan sudah diberi tahu' : (j.error || 'Gagal')); document.activeElement && document.activeElement.blur(); refresh();
+        }).catch(function () { say('Gagal'); }).then(function () { b.disabled = false; });
+      });
     })();
 
     if (window.self !== window.top) document.body.classList.add('in-iframe');
