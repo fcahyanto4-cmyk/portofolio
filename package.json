@@ -12,6 +12,8 @@
     "vite": "^8.3.3"
   },
   "dependencies": {
-    "simple-icons": "^16.34.0"
+    "@anthropic-ai/sdk": "^1.16.0",
+    "simple-icons": "^16.34.0",
+    "zod": "^4.6.7"
   }
 }

@@ -48,6 +48,23 @@ function copyStaticAssetsPlugin() {
   };
 }
 
+// Local dev only: serve the Vercel function /api/adminpilot from the Vite dev server.
+// On Vercel the file in api/ runs as a serverless function instead.
+function adminpilotDevApi() {
+  return {
+    name: 'adminpilot-dev-api',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/api/adminpilot', async (req, res) => {
+        const url = new URL('./api/adminpilot.js', import.meta.url).href + '?t=' + Date.now();
+        const mod = await import(url);
+        req.__adminpilotDev = true; // skip the passcode on localhost
+        await mod.default(req, res);
+      });
+    }
+  };
+}
+
 export default defineConfig({
   base: './',
   build: {
@@ -57,6 +74,7 @@ export default defineConfig({
     }
   },
   plugins: [
-    copyStaticAssetsPlugin()
+    copyStaticAssetsPlugin(),
+    adminpilotDevApi()
   ]
 });

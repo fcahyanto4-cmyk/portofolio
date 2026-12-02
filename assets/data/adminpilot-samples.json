@@ -1,0 +1,175 @@
+{
+  "inbox": {
+    "tanggal": "Senin, 30 November 2026",
+    "pesan": [
+      {
+        "id": "M1",
+        "kanal": "Instagram DM",
+        "dari": "Raka",
+        "waktu": "07.42",
+        "teks": "Kak mau nanya, kalau baru pertama kali main boleh dateng sendiri ga? Aku ga punya tim 😅"
+      },
+      {
+        "id": "M2",
+        "kanal": "WhatsApp",
+        "dari": "Bima",
+        "waktu": "08.15",
+        "teks": "Min saya kemarin udah bayar QRIS 70rb buat 2 orang sesi Sabtu tapi namanya belum masuk list. Tolong dicek ya, ini kedua kalinya kejadian."
+      },
+      {
+        "id": "M3",
+        "kanal": "WhatsApp",
+        "dari": "Dimas",
+        "waktu": "09.03",
+        "teks": "Halo, Jumat malam masih ada slot? Mau ikut bertiga sama temen kantor."
+      },
+      {
+        "id": "M4",
+        "kanal": "Instagram DM",
+        "dari": "promo_followers99",
+        "waktu": "09.20",
+        "teks": "BOOST FOLLOWERS 10K CUMA 50RB!!! KLIK LINK DI BIO"
+      },
+      {
+        "id": "M5",
+        "kanal": "WhatsApp",
+        "dari": "Fahri",
+        "waktu": "10.11",
+        "teks": "Kak maaf saya ga jadi ikut Rabu malam, ada lembur. Uangnya bisa dikembalikan atau dipindah ke minggu depan?"
+      },
+      {
+        "id": "M6",
+        "kanal": "Form website",
+        "dari": "Sari (Kopi Lapang)",
+        "waktu": "11.30",
+        "teks": "Halo tim Yuk Main Bola, kami brand kopi lokal di Tangerang. Tertarik kerja sama sponsor minuman untuk sesi Sabtu. Boleh minta kontak PIC?"
+      },
+      {
+        "id": "M7",
+        "kanal": "Instagram DM",
+        "dari": "Gilang",
+        "waktu": "12.05",
+        "teks": "Lapangannya minggu lalu licin banget, temen saya sampe kepleset. Tolong lah diperhatiin."
+      },
+      {
+        "id": "M8",
+        "kanal": "WhatsApp",
+        "dari": "Yoga",
+        "waktu": "13.40",
+        "teks": "Lokasinya di mana ya kak? Bisa parkir motor?"
+      }
+    ]
+  },
+  "followup": {
+    "tanggal": "Selasa, 1 Desember 2026",
+    "pelanggan": [
+      {
+        "nama": "Raffi Kurniawan",
+        "tahap": "pesan baru",
+        "kanal": "WhatsApp",
+        "kontak_terakhir": "30 Nov (kemarin)",
+        "followup": 0,
+        "sesi": "Sabtu pagi",
+        "catatan": "Tanya biaya per sesi, belum dibalas lagi"
+      },
+      {
+        "nama": "Andi Santoso",
+        "tahap": "sudah dihubungi",
+        "kanal": "Rekomendasi teman",
+        "kontak_terakhir": "27 Nov",
+        "followup": 1,
+        "sesi": "Jumat malam",
+        "catatan": "Sudah dikirim jadwal, belum balas"
+      },
+      {
+        "nama": "Wahyu Pratama",
+        "tahap": "sudah dihubungi",
+        "kanal": "WhatsApp",
+        "kontak_terakhir": "23 Nov",
+        "followup": 2,
+        "sesi": "Rabu malam",
+        "catatan": "Masih cek jadwal kerja"
+      },
+      {
+        "nama": "Bima Kurniawan",
+        "tahap": "booking",
+        "kanal": "WhatsApp",
+        "kontak_terakhir": "28 Nov",
+        "followup": 2,
+        "sesi": "Rabu malam 2 Des (besok)",
+        "catatan": "Booking 2 orang untuk Rabu malam besok, sudah bayar QRIS"
+      },
+      {
+        "nama": "Maulana Hidayat",
+        "tahap": "member tidak aktif",
+        "kanal": "Instagram DM",
+        "kontak_terakhir": "8 Nov",
+        "followup": 3,
+        "sesi": "Sabtu pagi",
+        "catatan": "Terakhir main 3 minggu lalu, pindah kerja"
+      },
+      {
+        "nama": "Taufik Maulana",
+        "tahap": "member aktif",
+        "kanal": "WhatsApp",
+        "kontak_terakhir": "25 Nov",
+        "followup": 4,
+        "sesi": "Minggu sore",
+        "catatan": "Keluhan jadwal berubah mendadak sudah diselesaikan 27 Nov"
+      },
+      {
+        "nama": "Naufal Putra",
+        "tahap": "sudah dihubungi",
+        "kanal": "Instagram DM",
+        "kontak_terakhir": "26 Nov",
+        "followup": 3,
+        "sesi": "-",
+        "catatan": "Sudah 3x follow-up, tidak pernah membalas"
+      },
+      {
+        "nama": "Kevin Wijaya",
+        "tahap": "tertarik",
+        "kanal": "Form website",
+        "kontak_terakhir": "26 Nov",
+        "followup": 1,
+        "sesi": "Sabtu pagi",
+        "catatan": "Minta jangan dihubungi lagi, akan chat sendiri kalau mau"
+      },
+      {
+        "nama": "Haris Saputra",
+        "tahap": "tertarik",
+        "kanal": "WhatsApp",
+        "kontak_terakhir": "27 Nov",
+        "followup": 1,
+        "sesi": "Minggu sore",
+        "catatan": "Pemula, ragu karena belum pernah main futsal"
+      },
+      {
+        "nama": "Zaki Ramadhan",
+        "tahap": "member aktif",
+        "kanal": "WhatsApp",
+        "kontak_terakhir": "28 Nov",
+        "followup": 5,
+        "sesi": "Rabu malam",
+        "catatan": "Rutin main tiap minggu"
+      }
+    ]
+  },
+  "content": {
+    "minggu": "1-7 Desember 2026",
+    "tujuan": "Mengisi slot Minggu sore (sesi pemula) yang baru terisi 65% dan mengajak member lama yang tidak aktif main lagi",
+    "audiens": "Karyawan 22-35 tahun di Jakarta dan Tangerang yang ingin olahraga rutin tapi tidak punya tim",
+    "kanal": [
+      "Instagram",
+      "TikTok",
+      "WhatsApp Status",
+      "WhatsApp Grup"
+    ],
+    "promo": "Sesi pemula Minggu sore tetap Rp35.000; ada jersey rompi pinjaman gratis. Sabtu pagi hampir penuh, daftar tunggu dibuka.",
+    "jumlah_post": 6
+  },
+  "report": {
+    "konteks": "Minggu ini follow-up H+3 mulai menyertakan sisa slot. Dua keluhan terlambat dibalas karena masuk tengah malam.",
+    "csv": "minggu,pesan_masuk,jadi_booking,respons_pertama_menit,followup_tepat_waktu_persen,keluhan,keluhan_lewat_sla,no_show,reach_instagram,slot_terisi_persen\nM-5,6,2,95,70,1,0,4,3100,68\nM-4,7,2,88,74,2,1,3,3350,70\nM-3,8,3,72,80,1,0,3,3900,73\nM-2,9,4,61,85,2,1,2,4200,76\nM-1,10,4,52,88,1,0,2,4650,78\nIni,11,5,47,92,2,2,1,5300,80"
+  }
+}
