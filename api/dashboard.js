@@ -4,6 +4,7 @@
 import { db, usageToday } from './_lib/db.js';
 import { scheduleWithSlots, maskName } from './_lib/business.js';
 import { passcodeOk } from './_lib/owner.js';
+import { modelLabel } from './_lib/agent.js';
 import { sendJson } from './_lib/http.js';
 
 const IDR = 16000;
@@ -35,6 +36,7 @@ export default async function handler(req, res) {
       ok: true,
       owner,
       bot: process.env.TELEGRAM_BOT_USERNAME || null,
+      model: modelLabel(),
       stats,
       pipeline,
       schedule,

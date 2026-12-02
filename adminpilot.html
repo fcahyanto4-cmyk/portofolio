@@ -150,7 +150,7 @@
     <div>
       <div class="badges">
         <span class="badge b-live"><span class="dot-live"></span> Berjalan sekarang</span>
-        <span class="badge b-acc"><i class="fa-solid fa-wand-magic-sparkles"></i> Claude Opus 5.5</span>
+        <span class="badge b-acc"><i class="fa-solid fa-wand-magic-sparkles"></i> <span class="model-name">Model AI</span></span>
         <span class="badge b-sky">Admin marketing</span>
       </div>
       <h1>AdminPilot Live: admin AI yang benar-benar bekerja, bukan sekadar presentasi</h1>
@@ -199,8 +199,8 @@
       <h2>Satu otak, dua kanal, bertindak sendiri, tetap diawasi manusia</h2>
       <div class="flow">
         <div class="card"><span class="n">01 · PESAN MASUK</span><h3>Telegram atau web</h3><p>Pelanggan menulis bebas. Kedua kanal masuk ke agen dan database yang sama.</p></div>
-        <div class="card"><span class="n">02 · BERPIKIR</span><h3>Claude Opus 5.5</h3><p>Membaca pesan, jadwal, dan riwayat pelanggan, lalu memutuskan tindakan.</p></div>
-        <div class="card"><span class="n">03 · BERTINDAK</span><h3>9 tools database</h3><p>Cek jadwal, booking, batal, catat minat, tiket keluhan, minta persetujuan, serahkan ke admin.</p></div>
+        <div class="card"><span class="n">02 · BERPIKIR</span><h3 class="model-name">Model AI</h3><p>Membaca pesan, jadwal, dan riwayat pelanggan, lalu memutuskan tindakan.</p></div>
+        <div class="card"><span class="n">03 · BERTINDAK</span><h3>8 tools database</h3><p>Booking, batal, lihat booking, catat minat, tiket keluhan, minta persetujuan, serahkan ke admin.</p></div>
         <div class="card"><span class="n">04 · OTOMATIS</span><h3>Tiap pagi 09.00 WIB</h3><p>Pengingat H-1, follow-up calon pelanggan, dan laporan harian ke Telegram pemilik.</p></div>
       </div>
       <div class="grid2">
@@ -211,7 +211,7 @@
           <li>Pelanggan bisa membalas STOP untuk berhenti menerima follow-up.</li>
         </ul></div>
         <div class="card box"><h3><i class="fa-solid fa-code" style="color:var(--accent)"></i> Teknologi</h3><ul>
-          <li><b>Claude API</b> dengan tool use (Tool Runner) dan fallback otomatis saat permintaan ditolak.</li>
+          <li><b>Model AI dengan tool use</b>: dirancang untuk Claude API resmi (Tool Runner + fallback otomatis), dan bisa diganti ke penyedia lain lewat pengaturan server. Model aktif: <span class="model-name">Model AI</span>.</li>
           <li><b>Vercel Functions</b> untuk webhook Telegram, web chat, dashboard, dan job harian.</li>
           <li><b>Neon Postgres</b>: kontak, pesan, booking, tiket, persetujuan, dan biaya harian.</li>
           <li><b>Telegram Bot API</b>; pemilik menyetujui lewat perintah /setuju dan /tolak.</li>
@@ -305,6 +305,7 @@
       function refresh() {
         return fetch('/api/dashboard', { headers: ownerPass ? { 'x-passcode': ownerPass } : {} }).then(function (r) { return r.json(); }).then(function (d) {
           if (!d.ok) { $('feed').innerHTML = '<div class="empty">' + esc(d.error || 'Belum tersambung ke database.') + '</div>'; return; }
+          if (d.model) document.querySelectorAll('.model-name').forEach(function (el) { el.textContent = d.model; });
           if (d.bot) { var b = $('tg-btn'); b.href = 'https://t.me/' + encodeURIComponent(d.bot); b.style.display = ''; }
           var s = d.stats;
           $('stats').innerHTML = stat('Pelanggan', s.kontak, s.aktif_24j + ' aktif 24 jam') + stat('Booking aktif', s.booking, 'dibuat oleh AI') + stat('Tiket & persetujuan', s.tiket_terbuka + ' · ' + s.persetujuan, 'terbuka · menunggu') + stat('Respons AI', s.respons_ms ? (s.respons_ms / 1000).toFixed(1) + ' dtk' : '–', 'rata-rata 50 balasan') +

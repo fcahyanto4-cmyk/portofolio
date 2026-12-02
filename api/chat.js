@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     const session = String(body.session || '');
     const text = String(body.text || '').trim();
     if (!SESSION_RE.test(session)) return sendJson(res, 400, { ok: false, error: 'Sesi tidak valid.' });
-    if (!process.env.ANTHROPIC_API_KEY) return sendJson(res, 503, { ok: false, error: 'Bot belum diaktifkan di server.' });
+    if (!process.env.ANTHROPIC_API_KEY && !process.env.LLM_API_KEY) return sendJson(res, 503, { ok: false, error: 'Bot belum diaktifkan di server.' });
 
     const contact = await upsertContact('web', session, null);
     const blocked = await limitReason(contact.id, text);

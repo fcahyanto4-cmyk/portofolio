@@ -10,16 +10,100 @@ import { PRICE, SESSIONS, scheduleWithSlots, bookingCode, prettyDate, todayText 
 import { notifyOwner } from './telegram.js';
 
 export const MODEL = 'claude-opus-5-5';
-const PRICE_IN = 4 / 1_000_000;   // Claude Opus 5.5: $4 per 1M input tokens
-const PRICE_OUT = 20 / 1_000_000; // $20 per 1M output tokens
 const DAILY_BUDGET_USD = Number(process.env.DAILY_BUDGET_USD || 3);
+const DAILY_REQUEST_CAP = Number(process.env.DAILY_REQUEST_CAP || 400);
+
+// Provider switch: 'anthropic' (default, official Claude API) or 'openai' (any
+// OpenAI-compatible chat-completions endpoint, configured with LLM_BASE_URL/LLM_API_KEY/LLM_MODEL).
+const PROVIDER = (process.env.LLM_PROVIDER || 'anthropic').toLowerCase();
+const PRICE_IN = (PROVIDER === 'openai' ? Number(process.env.LLM_PRICE_IN_PER_M || 0) : 4) / 1_000_000;   // Opus 5.5: $4 / 1M input
+const PRICE_OUT = (PROVIDER === 'openai' ? Number(process.env.LLM_PRICE_OUT_PER_M || 0) : 20) / 1_000_000; // Opus 5.5: $20 / 1M output
+
+export function modelLabel() {
+  if (PROVIDER === 'openai') return process.env.LLM_LABEL || `${process.env.LLM_MODEL || 'model'} via penyedia pihak ketiga (sementara)`;
+  return 'Claude Opus 5.5 (Claude API resmi)';
+}
 
 let _client = null;
 function client() { return (_client = _client || new Anthropic()); }
 
+// Remaining daily allowance: dollars (when prices are known) and a request count cap.
 export async function budgetLeft() {
   const u = await usageToday();
+  if ((u.requests || 0) >= DAILY_REQUEST_CAP) return 0;
   return DAILY_BUDGET_USD - Number(u.usd || 0);
+}
+
+const defineTool = (spec) => spec; // { name, description, inputSchema (zod), run }
+
+// ---------- OpenAI-compatible provider ----------
+function oaSchema(zodSchema) {
+  const s = z.toJSONSchema(zodSchema);
+  delete s.$schema;
+  return s;
+}
+
+async function chatCompletion(body) {
+  const res = await fetch(`${String(process.env.LLM_BASE_URL || '').replace(/\/$/, '')}/chat/completions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.LLM_API_KEY}` },
+    body: JSON.stringify({ model: process.env.LLM_MODEL, ...body }),
+    signal: AbortSignal.timeout(90000)
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`LLM ${res.status}: ${data?.error?.message || 'gagal'}`);
+  return data;
+}
+
+async function runOpenAI(system, history, tools) {
+  const messages = [{ role: 'system', content: system }, ...history];
+  const oaTools = tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: oaSchema(t.inputSchema) } }));
+  let inTok = 0, outTok = 0, text = '';
+  for (let i = 0; i < 6; i++) {
+    const data = await chatCompletion({ messages, tools: oaTools, tool_choice: 'auto', max_tokens: 1500 });
+    inTok += data.usage?.prompt_tokens || 0;
+    outTok += data.usage?.completion_tokens || 0;
+    const msg = data.choices?.[0]?.message || {};
+    const calls = msg.tool_calls || [];
+    if (process.env.LLM_DEBUG) console.log(`  [call ${i + 1}] in=${data.usage?.prompt_tokens} out=${data.usage?.completion_tokens} tools=${calls.map((c) => c.function?.name).join(',') || '-'}`);
+    if (!calls.length) { text = String(msg.content || '').trim(); break; }
+    messages.push({ role: 'assistant', content: msg.content || '', tool_calls: calls });
+    for (const call of calls) {
+      const tool = tools.find((t) => t.name === call.function?.name);
+      let result;
+      if (!tool) result = 'GAGAL: tool tidak dikenal.';
+      else {
+        let args = {};
+        try { args = JSON.parse(call.function.arguments || '{}'); } catch { args = null; }
+        const parsed = args === null ? null : tool.inputSchema.safeParse(args);
+        result = parsed && parsed.success ? await tool.run(parsed.data) : 'GAGAL: argumen tidak valid, periksa lagi isinya.';
+      }
+      messages.push({ role: 'tool', tool_call_id: call.id, content: String(result) });
+    }
+  }
+  return { text, inTok, outTok, refused: false };
+}
+
+// ---------- Anthropic (official Claude API) provider ----------
+async function runAnthropic(system, history, tools) {
+  const runner = client().beta.messages.toolRunner({
+    model: MODEL,
+    max_tokens: 4000,
+    system,
+    messages: history,
+    tools: tools.map((t) => betaZodTool(t)),
+    output_config: { effort: 'low' },
+    max_iterations: 6,
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default'
+  });
+  let last = null, inTok = 0, outTok = 0;
+  for await (const message of runner) {
+    last = message;
+    inTok += (message.usage?.input_tokens || 0) + (message.usage?.cache_read_input_tokens || 0) + (message.usage?.cache_creation_input_tokens || 0);
+    outTok += message.usage?.output_tokens || 0;
+  }
+  return { text: textOf(last), inTok, outTok, refused: last?.stop_reason === 'refusal' };
 }
 
 function rupiah(n) { return 'Rp' + Number(n).toLocaleString('id-ID'); }
@@ -37,7 +121,7 @@ Fakta bisnis:
 - Pemain boleh datang sendiri; tim diacak di lapangan. Rompi tim dipinjamkan gratis. Lokasi GOR mitra di Jakarta Selatan; detail lokasi dikirim setelah booking.
 - Ini adalah bisnis DEMO untuk portofolio Fajar Sidiq Cahyanto. Pembayaran disimulasikan: tidak ada uang sungguhan. Sampaikan ini sekali saat membuat booking.
 
-Jadwal 2 minggu ke depan (sudah termasuk member rutin):
+Jadwal 2 minggu ke depan, sisa slot TERBARU saat pesan ini masuk (sudah termasuk member rutin). Pakai data ini langsung, tidak perlu dicek ulang:
 ${jadwal || '- tidak ada sesi terbuka'}
 
 Profil pelanggan ini:
@@ -47,7 +131,7 @@ Profil pelanggan ini:
 ${myBookings}
 
 Cara kerja:
-1. Jawab singkat seperti admin di chat (maksimal 5 kalimat), bahasa Indonesia santai dan sopan, sapa "Kak". Jika pelanggan menulis bahasa Inggris, balas bahasa Inggris.
+1. Jawab singkat seperti admin di chat (maksimal 5 kalimat), bahasa Indonesia santai dan sopan, sapa "Kak". Jika pelanggan menulis bahasa Inggris, balas bahasa Inggris. Tulis teks biasa tanpa format markdown (tanpa tanda bintang, pagar, atau tabel) karena dibaca di Telegram.
 2. Booking, pembatalan, pencatatan minat, tiket keluhan, dan permintaan persetujuan HANYA lewat tools. Jangan mengaku sudah melakukan sesuatu tanpa memanggil tool-nya.
 3. Sebelum booking, pastikan tanggal, sesi, jumlah orang, dan nama pemesan jelas. Tanyakan yang kurang.
 4. Jangan pernah menjanjikan refund, diskon, kompensasi, atau perubahan harga. Panggil minta_persetujuan dan katakan admin akan mengonfirmasi.
@@ -64,13 +148,7 @@ function buildTools(contact, ctx) {
   const done = (kind, detail) => { ctx.actions.push({ kind, detail }); return logEvent(contact.id, kind, detail); };
 
   return [
-    betaZodTool({
-      name: 'cek_jadwal',
-      description: 'Ambil jadwal sesi 2 minggu ke depan beserta sisa slot terbaru.',
-      inputSchema: z.object({}),
-      run: async () => JSON.stringify(await scheduleWithSlots())
-    }),
-    betaZodTool({
+    defineTool({
       name: 'buat_booking',
       description: 'Buat booking untuk pelanggan ini. Panggil hanya setelah tanggal, sesi, jumlah orang, dan nama jelas.',
       inputSchema: z.object({
@@ -92,7 +170,7 @@ function buildTools(contact, ctx) {
         return JSON.stringify({ ok: true, kode: code, sesi: slot.label, tanggal: slot.tanggal, jam: slot.time, orang: people, total: rupiah(people * PRICE), pembayaran: 'Simulasi (demo): dianggap lunas, tidak ada uang sungguhan.', sisa_slot_setelah_booking: slot.sisa - people });
       }
     }),
-    betaZodTool({
+    defineTool({
       name: 'batalkan_booking',
       description: 'Batalkan booking milik pelanggan ini berdasarkan kode. Pembatalan tidak otomatis berarti refund.',
       inputSchema: z.object({ kode: z.string() }),
@@ -103,7 +181,7 @@ function buildTools(contact, ctx) {
         return JSON.stringify({ ok: true, kode: rows[0].code, catatan: 'Slot sudah dilepas. Jika pelanggan minta uang kembali, panggil minta_persetujuan (jenis refund).' });
       }
     }),
-    betaZodTool({
+    defineTool({
       name: 'booking_saya',
       description: 'Lihat booking aktif milik pelanggan ini.',
       inputSchema: z.object({}),
@@ -112,9 +190,9 @@ function buildTools(contact, ctx) {
         return JSON.stringify(rows.map((r) => ({ kode: r.code, sesi: (SESSIONS.find((s) => s.key === r.session_key) || {}).label, tanggal: prettyDate(r.date), orang: r.people })));
       }
     }),
-    betaZodTool({
+    defineTool({
       name: 'perbarui_profil',
-      description: 'Catat nama, minat, atau status pelanggan (lead) supaya bisa di-follow-up. Isi null untuk field yang tidak berubah.',
+      description: 'Catat nama, minat, atau status calon pelanggan (lead) yang BELUM booking supaya bisa di-follow-up. Tidak perlu dipanggil setelah buat_booking (nama sudah tersimpan). Isi null untuk field yang tidak berubah.',
       inputSchema: z.object({
         nama: z.string().nullable(),
         minat: z.string().nullable().describe('Contoh: "Sabtu pagi, datang bertiga".'),
@@ -133,7 +211,7 @@ function buildTools(contact, ctx) {
         return 'OK: profil dicatat, follow-up dijadwalkan otomatis.';
       }
     }),
-    betaZodTool({
+    defineTool({
       name: 'buat_tiket',
       description: 'Catat keluhan pelanggan sebagai tiket untuk ditangani tim.',
       inputSchema: z.object({
@@ -148,7 +226,7 @@ function buildTools(contact, ctx) {
         return JSON.stringify({ ok: true, tiket: rows[0].id, target_respons: 'Tim menindaklanjuti maksimal 2 jam (jam kerja).' });
       }
     }),
-    betaZodTool({
+    defineTool({
       name: 'minta_persetujuan',
       description: 'Ajukan permintaan yang butuh keputusan pemilik (refund, diskon, pindah jadwal khusus). Jangan menjanjikan hasilnya.',
       inputSchema: z.object({
@@ -163,7 +241,7 @@ function buildTools(contact, ctx) {
         return JSON.stringify({ ok: true, nomor: id, catatan: 'Sampaikan bahwa admin akan mengonfirmasi, tanpa menjanjikan hasil.' });
       }
     }),
-    betaZodTool({
+    defineTool({
       name: 'serahkan_ke_admin',
       description: 'Teruskan percakapan ke admin manusia.',
       inputSchema: z.object({ alasan: z.string() }),
@@ -174,7 +252,7 @@ function buildTools(contact, ctx) {
         return 'OK: admin sudah diberi tahu dan akan membalas di chat ini.';
       }
     }),
-    betaZodTool({
+    defineTool({
       name: 'berhenti_dihubungi',
       description: 'Pelanggan tidak mau dihubungi lagi (follow-up dimatikan).',
       inputSchema: z.object({}),
@@ -213,29 +291,15 @@ export async function runAgent(contact, userText) {
   else messages.push({ role: 'user', content: userText });
 
   const ctx = { actions: [] };
-  const runner = client().beta.messages.toolRunner({
-    model: MODEL,
-    max_tokens: 4000,
-    system: systemPrompt(contact, schedule, bookings),
-    messages,
-    tools: buildTools(contact, ctx),
-    output_config: { effort: 'low' },
-    max_iterations: 6,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default'
-  });
-
-  let last = null, inTok = 0, outTok = 0;
-  for await (const message of runner) {
-    last = message;
-    inTok += (message.usage?.input_tokens || 0) + (message.usage?.cache_read_input_tokens || 0) + (message.usage?.cache_creation_input_tokens || 0);
-    outTok += message.usage?.output_tokens || 0;
-  }
+  const system = systemPrompt(contact, schedule, bookings);
+  const tools = buildTools(contact, ctx);
+  const out = PROVIDER === 'openai' ? await runOpenAI(system, messages, tools) : await runAnthropic(system, messages, tools);
+  const { inTok, outTok } = out;
   const usd = inTok * PRICE_IN + outTok * PRICE_OUT;
   await addUsage(inTok, outTok, usd);
 
-  let reply = textOf(last);
-  if (last?.stop_reason === 'refusal' || !reply) reply = 'Maaf Kak, saya belum bisa membantu soal itu. Admin kami akan membalas secepatnya. 🙏';
+  let reply = out.text;
+  if (out.refused || !reply) reply = 'Maaf Kak, saya belum bisa membantu soal itu. Admin kami akan membalas secepatnya. 🙏';
   return { reply, actions: ctx.actions, ms: Date.now() - started, usage: { input_tokens: inTok, output_tokens: outTok, usd } };
 }
 
@@ -246,14 +310,24 @@ export async function writeFollowup(contact, history, kind) {
     reaktivasi: 'Member yang sudah lama tidak main. Sapa hangat dan ajak main lagi minggu ini.'
   }[kind] || '';
   const schedule = (await scheduleWithSlots(7)).slice(0, 4).map((s) => `${s.label} ${s.tanggal} jam ${s.time} (sisa ${s.sisa})`).join('; ');
+  const system = 'Kamu admin Yuk Main Bola (komunitas mabar minisoccer, bisnis demo portofolio). Tulis SATU pesan WhatsApp/Telegram singkat (maksimal 3 kalimat), bahasa Indonesia santai sopan, sapa "Kak". Jangan menjanjikan diskon atau refund. Tulis hanya isi pesannya.';
+  const prompt = `${brief}\nNama: ${contact.name || '-'}\nMinat: ${contact.interest || '-'}\nJadwal terdekat: ${schedule}\nPercakapan terakhir:\n${history.map((m) => `${m.role}: ${m.text}`).join('\n').slice(-1500)}`;
+
+  if (PROVIDER === 'openai') {
+    const data = await chatCompletion({ messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }], max_tokens: 600 });
+    const inTok = data.usage?.prompt_tokens || 0, outTok = data.usage?.completion_tokens || 0;
+    await addUsage(inTok, outTok, inTok * PRICE_IN + outTok * PRICE_OUT);
+    return String(data.choices?.[0]?.message?.content || '').trim() || null;
+  }
+
   const res = await client().beta.messages.create({
     model: MODEL,
     max_tokens: 1500,
     output_config: { effort: 'low' },
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
-    system: 'Kamu admin Yuk Main Bola (komunitas mabar minisoccer, bisnis demo portofolio). Tulis SATU pesan WhatsApp/Telegram singkat (maksimal 3 kalimat), bahasa Indonesia santai sopan, sapa "Kak". Jangan menjanjikan diskon atau refund. Tulis hanya isi pesannya.',
-    messages: [{ role: 'user', content: `${brief}\nNama: ${contact.name || '-'}\nMinat: ${contact.interest || '-'}\nJadwal terdekat: ${schedule}\nPercakapan terakhir:\n${history.map((m) => `${m.role}: ${m.text}`).join('\n').slice(-1500)}` }]
+    system,
+    messages: [{ role: 'user', content: prompt }]
   });
   const inTok = (res.usage?.input_tokens || 0), outTok = (res.usage?.output_tokens || 0);
   await addUsage(inTok, outTok, inTok * PRICE_IN + outTok * PRICE_OUT);
