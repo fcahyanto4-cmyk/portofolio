@@ -35,3 +35,6 @@ desktop.ini
 # Local secrets (never commit API keys)
 .env
 .env.*
+
+.vercel
+.env*
