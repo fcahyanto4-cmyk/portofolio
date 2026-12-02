@@ -35,7 +35,8 @@ function copyStaticAssetsPlugin() {
         'CV_Fajar_Sidiq_Cahyanto.pdf',
         'tax_ml_data.json',
         'cv_page_1.png',
-        'cv_page_2.png'
+        'cv_page_2.png',
+        'cv_page_3.png'
       ];
 
       for (const file of rootFiles) {
