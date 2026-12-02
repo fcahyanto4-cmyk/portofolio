@@ -5,9 +5,21 @@ import { db, usageToday } from './_lib/db.js';
 import { scheduleWithSlots, maskName } from './_lib/business.js';
 import { passcodeOk } from './_lib/owner.js';
 import { modelLabel } from './_lib/agent.js';
+import { tg } from './_lib/telegram.js';
 import { sendJson } from './_lib/http.js';
 
 const IDR = 16000;
+
+// Real bot username straight from Telegram (cached per instance), so a mistyped env var can't break the link.
+let botUsername = null;
+async function getBotUsername() {
+  if (botUsername) return botUsername;
+  if (process.env.TELEGRAM_BOT_TOKEN) {
+    const me = await tg('getMe', {}).catch(() => null);
+    if (me && me.ok) return (botUsername = me.result.username);
+  }
+  return process.env.TELEGRAM_BOT_USERNAME || null;
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return sendJson(res, 405, { ok: false });
@@ -35,7 +47,7 @@ export default async function handler(req, res) {
     const out = {
       ok: true,
       owner,
-      bot: process.env.TELEGRAM_BOT_USERNAME || null,
+      bot: await getBotUsername(),
       model: modelLabel(),
       stats,
       pipeline,
